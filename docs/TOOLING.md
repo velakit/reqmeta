@@ -1,0 +1,41 @@
+# Tooling
+
+Mirrors [QueryKeep](https://github.com/yarychh/querykeep), without its RxJS dependency.
+
+## Scaffold
+
+Created with Better-T-Stack 3.49.3 (pinned, not `@latest`) and `--no-git` so git could be initialized with the local `yarychh` identity first:
+
+```sh
+bunx create-better-t-stack@3.49.3 reqmeta --frontend none --backend none --runtime none \
+  --database none --orm none --api none --auth none --payments none \
+  --addons starlight lefthook --examples none --db-setup none \
+  --web-deploy none --server-deploy none --no-git --package-manager bun --install
+```
+
+Removed afterwards (added by newer Better-T-Stack, not used): `zod`, `varlock`, `packages/config`, root `tsconfig.json`, example docs pages. `bts.jsonc` is kept so `bunx create-better-t-stack add` keeps working.
+
+## Workspace
+
+- Root `reqmeta-workspace` (private), workspaces `apps/*` and `packages/*`, Bun 1.4.5 pinned via `packageManager`, committed `bun.lock`.
+- `packages/reqmeta`: ESM, `tsc` build to `dist`, `sideEffects: false`, `files: [dist, README.md]`, no runtime dependencies, Node `>=22`.
+  - `tsconfig.json` — emit build, no ambient types.
+  - `tsconfig.check.json` — strict check of `src` and `test` with Node types.
+  - `tsconfig.dom.json` — checks `verification/` against the built declarations with DOM types only.
+- Lint and format: ESLint 10 (typescript-eslint, import-x, unicorn subset, stylistic), Prettier, Lefthook pre-commit (Prettier then ESLint on staged files). `reqmeta` self-imports in `verification/` are exempt from `import-x/no-unresolved` because they resolve from `dist` after a build.
+
+## Root scripts
+
+`build`, `test`, `check-types`, `lint`, `lint:fix`, `fmt`, `fmt:check`, `dev`.
+
+## Docs
+
+`apps/docs` is Astro Starlight with `site: https://yarychh.github.io`, `base: /reqmeta`, a remark plugin that prefixes root-relative links with the base, and `starlight-links-validator`. Planned navigation: Start (install, quickstart), Concepts (lifecycle, classification, visitor ID, privacy and limits), Guides (link shortener, Cloudflare Workers, custom hooks), Reference (API, config, issues), Project (roadmap). Pages that describe unimplemented features are labelled as planned.
+
+## GitHub Actions
+
+- `ci.yml` — PRs and `main`: frozen install, build, format, lint, typecheck, tests, docs build, Node and Bun smoke, DOM type check, `npm pack --dry-run`. Read-only token.
+- `pages.yml` — `main` and manual: builds `apps/docs/dist` with `withastro/action` and deploys to the `github-pages` environment. Requires Pages source set to GitHub Actions.
+- `publish.yml` — on a published GitHub release: tag must equal `v<version>`, full verification, skip if the version already exists, `npm publish` via npm trusted publishing (OIDC). Configure the trusted publisher for `yarychh/reqmeta` on npmjs.com before the first release.
+
+Nothing is pushed, deployed or published without the maintainer's approval.
