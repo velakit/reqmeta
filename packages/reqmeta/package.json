@@ -1,0 +1,53 @@
+{
+  "name": "reqmeta",
+  "version": "0.0.0",
+  "description": "Request metadata, classification and rotating visitor IDs for server-side TypeScript",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yarychh/reqmeta.git",
+    "directory": "packages/reqmeta"
+  },
+  "homepage": "https://yarychh.github.io/reqmeta/",
+  "bugs": {
+    "url": "https://github.com/yarychh/reqmeta/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "analytics",
+    "request",
+    "user-agent",
+    "utm",
+    "bot-detection",
+    "visitor-id",
+    "link-shortener"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "bun run build",
+    "test": "bun test ./test",
+    "typecheck": "tsc -p tsconfig.check.json --noEmit",
+    "check-types": "tsc -p tsconfig.check.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.1",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
