@@ -1,4 +1,4 @@
-# Public API (draft v0.4)
+# Public API (draft v0.4.1)
 
 Intended v0.1 surface. Declarations are a design target, not working code; final signatures are fixed by contract tests. All records are readonly and optional fields are omitted when unknown. Behaviour is defined in [CONTRACT.md](CONTRACT.md).
 
@@ -123,8 +123,10 @@ export interface RequestMeta {
 export type IssueCode =
   | 'INVALID_URL'
   | 'INVALID_TIMESTAMP'
+  | 'INVALID_METHOD'
   | 'INVALID_IP'
   | 'INVALID_HEADER'
+  | 'INVALID_CONTEXT'
   | 'INPUT_TOO_LARGE'
   | 'INVALID_HOOK_RESULT'
   | 'HOOK_FAILED'
@@ -148,7 +150,16 @@ export type AllowedHeader =
   | 'purpose';
 
 export type IssueField =
-  'url' | 'method' | 'timestamp' | 'ip' | 'tenant' | 'geo' | 'network' | AllowedHeader;
+  | 'url'
+  | 'method'
+  | 'timestamp'
+  | 'ip'
+  | 'tenant'
+  | 'geo'
+  | 'network'
+  | 'verifiedBot'
+  | 'language'
+  | AllowedHeader;
 
 export interface Issue {
   readonly stage: 'extraction' | 'classification' | 'enrichment' | 'visitor-id';

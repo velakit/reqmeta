@@ -1,4 +1,4 @@
-# Contract (draft v0.4)
+# Contract (draft v0.4.1)
 
 Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behaviour, not existing implementation. Items marked _deferred_ are out of v0.1 and listed in [ROADMAP.md](ROADMAP.md). Changes to this file are versioned amendments recorded in [docs/DECISIONS.md](../../docs/DECISIONS.md).
 
@@ -13,12 +13,14 @@ Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behavi
 ## 2. Extraction
 
 - **URL.** Malformed, relative or non-HTTP(S) URLs fail with `INVALID_URL`; no URL is manufactured. Output never contains credentials, fragment or the full query string. Hostname is normalized by the native `URL`. `pathname` is included by default and can be disabled.
-- **Method.** Known standard methods are upper-cased; extension methods keep their case. A missing method is unknown, not `GET`.
+- **Method.** Known standard methods are upper-cased; extension methods keep their case. A missing method is unknown, not `GET`. A value that is not an RFC 9110 token (or longer than 32 characters) is omitted with `INVALID_METHOD`.
 - **IP.** Accept bare IPv4/IPv6 literals from context only. Reject ports, zone IDs, CIDR, non-canonical IPv4 forms (leading zeros, short forms) and hostnames with `INVALID_IP`. Canonicalize IPv6 per RFC 5952 and collapse IPv4-mapped IPv6 to IPv4. The core does no forwarded-chain parsing. An absent IP is not an issue unless the visitor ID needs it.
 - **Campaign.** UTM allowlist: `source`, `medium`, `campaign`, `term`, `content`, `id`. Native `URLSearchParams` decoding, first occurrence wins, empty values omitted.
-- **Referrer.** Hostname of an absolute HTTP(S) `Referer` only. `internal` when it exactly equals the request hostname, otherwise `external` (no registrable-domain logic in v0.1). A missing or invalid referrer is not evidence of direct traffic.
+- **Referrer.** Hostname of an absolute HTTP(S) `Referer` only. Non-HTTP(S) referrers (such as `android-app://`) are absent without an issue; unparseable values are absent with `INVALID_HEADER`. `internal` when it exactly equals the request hostname, otherwise `external` (no registrable-domain logic in v0.1). A missing or invalid referrer is not evidence of direct traffic.
 - **Language.** Parse weighted `Accept-Language`; stable order for equal `q`; exclude `q=0` and `*` from the preferred language; skip malformed entries. No locale or nationality inference.
-- **Limits.** Defaults (reviewed before v0.1 freeze): 4096 chars per header value, 8192 for the URL, 256 per campaign value, 32 language entries. Oversized values are omitted with `INPUT_TOO_LARGE`; an identity signal is never truncated and then hashed.
+- **Limits.** Defaults (reviewed before v0.1 freeze): 4096 chars per header value, 8192 for the URL, 256 per campaign value, 32 language entries. Oversized values are omitted with `INPUT_TOO_LARGE`; an identity signal is never truncated and then hashed. An oversized URL cannot be omitted, so it is fatal with `INPUT_TOO_LARGE`. More than 32 language entries omits the whole header.
+- **Headers** are trimmed; blank values count as absent. Non-string or control-character values, or a reader that throws, give `INVALID_HEADER`.
+- **Context values.** An invalid `tenant` (empty, over 256 characters, control characters), `geo` field, `network` field or non-boolean `verifiedBot` is dropped with `INVALID_CONTEXT` (one issue per context key). Geo fields are validated individually: `country` ISO alpha-2 (upper-cased), `region` ISO 3166-2 whose prefix must match `country`, `city` up to 128 characters, `timezone` IANA-shaped up to 64 characters; coordinates and unknown fields are dropped silently.
 - Every recoverable extraction issue names the offending input in `Issue.field` (§8).
 
 ## 3. Client and classification
@@ -85,9 +87,9 @@ Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behavi
 ## 8. Results and errors
 
 - `Result<T>` is discriminated by `ok`. Success carries data and zero or more issues.
-- Fatal: `INVALID_URL`, `INVALID_TIMESTAMP` → `ok: false`. Everything else (bad IP, oversized header, hook failure, missing visitor signal) is recoverable and returns partial data with issues.
+- Fatal: `INVALID_URL`, `INVALID_TIMESTAMP` and an oversized URL (`INPUT_TOO_LARGE` with field `url`) → `ok: false`. When both URL and timestamp are invalid, both issues are reported, URL first. Everything else (bad IP, oversized header, hook failure, missing visitor signal) is recoverable and returns partial data with issues.
 - Invalid configuration (empty secret, missing namespace, bad rotation, non-positive timeout, non-function callbacks) throws at factory time.
-- Issues carry a code and bounded identifiers only: `stage`, optional `capability` (`geo` | `network`) and optional `field` (one of `url`, `method`, `timestamp`, `ip`, `tenant`, `geo`, `network` or an allowlisted header name). Never raw values or causes.
+- Issues carry a code and bounded identifiers only: `stage`, optional `capability` (`geo` | `network`) and optional `field` (one of `url`, `method`, `timestamp`, `ip`, `tenant`, `geo`, `network`, `verifiedBot`, `language` or an allowlisted header name). Never raw values or causes.
 - Issue order is deterministic: extraction, then classification, then (in `analyze()` only) visitor ID, then enrichment. `inspect()`'s issues are therefore a prefix of `analyze()`'s issues for the same input.
 - `inspect()` output equals `analyze()` output minus `visitorId` and hook geo.
 - All output is plain JSON-serializable data; absent optional fields are omitted.

@@ -44,6 +44,17 @@ Amendments to the contract are recorded here with a version. "Agreed" means conf
 | 017 | HMAC-SHA256, JSON-array payload v1, base64url 43 chars, namespace + tenant scoping                   | Agreed                    |
 | 018 | ESM only, `tsc` build, Bun test, Node 22+                                                            | Agreed                    |
 
+## v0.4.1 (2026-12-16) — amendments found while implementing
+
+"Proposed" items were decided during implementation under the maintainer's go-ahead and await review.
+
+| ID  | Decision                                                                                                              | Status   |
+| --- | --------------------------------------------------------------------------------------------------------------------- | -------- |
+| 033 | New issue codes `INVALID_METHOD` (non-token method) and `INVALID_CONTEXT` (invalid tenant, geo, network, verifiedBot) | Proposed |
+| 034 | An oversized URL is fatal with `INPUT_TOO_LARGE` (field `url`); unlike optional values it cannot be omitted           | Proposed |
+| 035 | `IssueField` gains `verifiedBot` and `language` (the latter for a missing visitor-ID language signal)                 | Proposed |
+| 036 | Non-HTTP(S) referrers are absent without an issue; only unparseable values give `INVALID_HEADER`                      | Proposed |
+
 ## Deferred (not rejected)
 
 Client and bot hooks, provider fallback chains, per-provider timeouts, external key provider, sanitizer callbacks, in-app browser detection, ad click ID flags, CloudFront/Fastly/Akamai adapters, Deno CI, benchmarks. Revisit when a real consumer needs them.

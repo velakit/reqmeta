@@ -1,13 +1,27 @@
 interface Matchers {
   toBe(expected: unknown): void;
   toEqual(expected: unknown): void;
+  toStrictEqual(expected: unknown): void;
   toThrow(expected?: unknown): void;
+  toBeGreaterThan(expected: number): void;
   toBeGreaterThanOrEqual(expected: number): void;
+  toBeLessThan(expected: number): void;
   toBeLessThanOrEqual(expected: number): void;
   toBeUndefined(): void;
+  toBeDefined(): void;
+  toBeNull(): void;
+  toBeTrue(): void;
+  toBeFalse(): void;
+  toContain(expected: unknown): void;
+  toContainEqual(expected: unknown): void;
+  toHaveLength(expected: number): void;
+  toMatch(expected: RegExp | string): void;
+  toHaveProperty(path: string, value?: unknown): void;
   toBeInstanceOf(expected: abstract new (...args: never[]) => unknown): void;
   toMatchObject(expected: object): void;
   readonly not: Matchers;
+  readonly resolves: Matchers;
+  readonly rejects: Matchers;
 }
 
 interface TestEach {
