@@ -67,6 +67,8 @@ Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behavi
 - **Payload v1.** UTF-8 JSON array in fixed order: `["reqmeta:visitor",1,namespace,tenantOrNull,rotationTag,windowStartOrNull,windowEndOrNull,[[signal,value],...]]`, signals in fixed order, explicit nulls, JSON escaping (no delimiter concatenation). Byte-level test vectors are published before v0.1.
 - **Key.** A static secret only in v0.1 (external key provider _deferred_). Strings are UTF-8 (no implicit base64). Empty secrets are rejected; at least 32 random bytes are recommended. The secret is copied at factory creation and imported as a non-extractable HMAC key. Changing the secret breaks ID continuity.
 - The hook deadline (§6) does not apply to visitor-ID generation.
+- **Tenant safety.** A supplied but invalid tenant yields no ID (`INVALID_CONTEXT`, field `tenant`) rather than falling back to the tenant-less space, which would merge tenants.
+- **Golden vectors.** RFC 4231 HMAC vectors and golden payload v1 IDs (computed independently from hand-written payload JSON) are part of the test suite and published in the docs.
 - An ID identifies a signal combination within a window, not a person.
 
 ## 6. Geo hook (async enrichment)

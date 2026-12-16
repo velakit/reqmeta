@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
 describe('package entry', () => {
-  it('loads without exports or side effects before milestone 1', async () => {
+  it('exports only the intended runtime values', async () => {
     const entry: object = await import('../src/index.js');
 
-    expect(Object.keys(entry)).toEqual([]);
+    expect(Object.keys(entry).toSorted()).toEqual(['createVisitorId']);
   });
 });
