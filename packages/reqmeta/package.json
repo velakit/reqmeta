@@ -1,6 +1,6 @@
 {
   "name": "reqmeta",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Privacy-first request metadata for server-side TypeScript: classification, traffic channels and rotating visitor IDs",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "keywords": [
     "analytics",

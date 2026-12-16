@@ -62,6 +62,14 @@ jobs:
         run: bun verification/runtime-smoke.mjs
         working-directory: packages/reqmeta
 
+      - name: Smoke-test in the Cloudflare Workers runtime
+        run: node verification/workers-smoke.mjs
+        working-directory: packages/reqmeta
+
+      - name: Check browser-only types
+        run: bunx tsc -p tsconfig.dom.json --pretty false --noEmit
+        working-directory: packages/reqmeta
+
       - name: Inspect package contents
         run: npm pack --dry-run
         working-directory: packages/reqmeta
