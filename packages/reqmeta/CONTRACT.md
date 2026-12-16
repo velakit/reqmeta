@@ -77,7 +77,8 @@ Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behavi
 - The hook receives only `{ ip }` plus an `AbortSignal`, never the raw request. It may return synchronously or asynchronously.
 - The hook is not called when geo privacy is `none`, when trusted `context.geo` is valid, or when no valid IP is available. Trusted context geo always wins.
 - `undefined` means "no result" and is not an issue. An empty or malformed result gives `INVALID_HOOK_RESULT`; a throw or rejection gives `HOOK_FAILED`. In both cases there is no hook geo.
-- Hook output is whitelisted field by field and validated for type and length; unknown fields are dropped.
+- Hook output is whitelisted field by field and validated for type and length; unknown fields are dropped. A result with any invalid known field, or with no valid field, is discarded entirely.
+- Context geo counts as valid when at least one field survives validation; entirely invalid context geo lets the hook run.
 - **Deadline.** One optional overall `timeoutMs` plus an optional caller `AbortSignal`. When either fires, the shared signal aborts, the engine stops waiting and returns the data it has with `DEADLINE_EXCEEDED` or `ABORTED`. Late results and rejections are observed and ignored; timers and listeners are cleaned up. A synchronously blocking hook cannot be interrupted. No retries.
 
 ## 7. Privacy and output
@@ -93,7 +94,7 @@ Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behavi
 
 - `Result<T>` is discriminated by `ok`. Success carries data and zero or more issues.
 - Fatal: `INVALID_URL`, `INVALID_TIMESTAMP` and an oversized URL (`INPUT_TOO_LARGE` with field `url`) → `ok: false`. When both URL and timestamp are invalid, both issues are reported, URL first. Everything else (bad IP, oversized header, hook failure, missing visitor signal) is recoverable and returns partial data with issues.
-- Invalid configuration (empty secret, missing namespace, bad rotation, non-positive timeout, non-function callbacks) throws at factory time.
+- Invalid configuration (empty secret, missing namespace, bad rotation, non-positive timeout, non-function callbacks, unknown privacy values) throws at factory time. Explicitly `undefined` options mean the default. Invalid per-call `analyze()` options (non-positive `timeoutMs`, a `signal` that is not an `AbortSignal`) reject the returned promise with a `TypeError` or `RangeError`.
 - Issues carry a code and bounded identifiers only: `stage`, optional `capability` (`geo` | `network`) and optional `field` (one of `url`, `method`, `timestamp`, `ip`, `tenant`, `geo`, `network`, `verifiedBot`, `language` or an allowlisted header name). Never raw values or causes.
 - Issue order is deterministic: extraction, then classification, then (in `analyze()` only) visitor ID, then enrichment. `inspect()`'s issues are therefore a prefix of `analyze()`'s issues for the same input.
 - `inspect()` output equals `analyze()` output minus `visitorId` and hook geo.

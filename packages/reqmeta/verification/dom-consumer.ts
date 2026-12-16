@@ -1,3 +1,30 @@
-// Type-checked without Node types (tsconfig.dom.json): catches Node-only APIs
-// leaking into the public declarations. Grows with the public API.
-import 'reqmeta';
+// Type-checked without Node types (tsconfig.dom.json): catches Node-only APIs leaking into the
+// public declarations. Uses the public API the way a consumer would.
+import {
+  type GeoHook,
+  type RequestMeta,
+  type Result,
+  createReqmeta,
+  createVisitorId,
+} from 'reqmeta';
+
+const geo: GeoHook = (input, signal) =>
+  signal.aborted ? undefined : { country: input.ip ? 'DE' : 'FR' };
+
+const meta = createReqmeta({
+  visitorId: { secret: new Uint8Array(32), namespace: 'app', rotation: { intervalMs: 3_600_000 } },
+  hooks: { geo },
+  network: { isDatacenter: (asn) => asn === 64_500 },
+  privacy: { geo: 'city', versions: true },
+  timeoutMs: 100,
+});
+
+export async function consume(request: Request): Promise<string | undefined> {
+  const local: Result<RequestMeta> = meta.inspect(request, { ip: '192.0.2.1' });
+  const full = await meta.analyze(request, { tenant: 't' }, { signal: AbortSignal.timeout(50) });
+  const id = await createVisitorId({ secret: 's', namespace: 'n' }).generate({ timestamp: 0 });
+
+  return local.ok && full.ok && id.ok
+    ? (full.data.channel ?? full.data.classification.agent)
+    : undefined;
+}
