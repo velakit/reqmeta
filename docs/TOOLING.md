@@ -18,7 +18,7 @@ Removed afterwards (added by newer Better-T-Stack, not used): `zod`, `varlock`, 
 ## Workspace
 
 - Root `reqmeta-workspace` (private), workspaces `apps/*` and `packages/*`, Bun 1.4.5 pinned via `packageManager`, committed `bun.lock`.
-- `packages/reqmeta`: ESM, `tsc` build to `dist`, `sideEffects: false`, `files: [dist, README.md]`, no runtime dependencies, Node `>=22`.
+- `packages/reqmeta`: ESM, `tsc` build to `dist`, exports `.` plus adapter subpaths `./cloudflare`, `./vercel`, `./netlify`, `./node` (added in milestone 6), `sideEffects: false`, `files: [dist, README.md]`, no runtime dependencies, Node `>=22`.
   - `tsconfig.json` — emit build, no ambient types.
   - `tsconfig.check.json` — strict check of `src` and `test` with Node types.
   - `tsconfig.dom.json` — checks `verification/` against the built declarations with DOM types only.
@@ -30,7 +30,7 @@ Removed afterwards (added by newer Better-T-Stack, not used): `zod`, `varlock`, 
 
 ## Docs
 
-`apps/docs` is Astro Starlight with `site: https://yarychh.github.io`, `base: /reqmeta`, a remark plugin that prefixes root-relative links with the base, and `starlight-links-validator`. Planned navigation: Start (install, quickstart), Concepts (lifecycle, classification, visitor ID, privacy and limits), Guides (link shortener, Cloudflare Workers, custom hooks), Reference (API, config, issues), Project (roadmap). Pages that describe unimplemented features are labelled as planned.
+`apps/docs` is Astro Starlight with `site: https://yarychh.github.io`, `base: /reqmeta`, a remark plugin that prefixes root-relative links with the base, and `starlight-links-validator`. Planned navigation: Start (install, quickstart), Concepts (trusted context, lifecycle, classification and bot categories, channels, visitor ID, privacy and limits), Guides (choosing a geo source, Cloudflare, Vercel, Netlify, Node, Bun/Deno/Hono recipes, counting recipe, link-shortener demo), Reference (API, config, issues), Project (roadmap). Pages that describe unimplemented features are labelled as planned.
 
 ## GitHub Actions
 

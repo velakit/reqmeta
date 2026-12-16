@@ -2,7 +2,7 @@
 
 ## Objective and authority
 
-Build `reqmeta`, a standalone request-metadata library, following QueryKeep's repository conventions. Work proceeds milestone by milestone, and only on the maintainer's instruction. Do not publish to npm, deploy Pages, push, change repository visibility or enable paid services without explicit approval.
+Build `reqmeta`, a standalone request-metadata library, following QueryKeep's repository conventions. The library is the product; the link shortener is only a demo consumer, so nothing specific to it belongs in the core. Work proceeds milestone by milestone, and only on the maintainer's instruction. Do not publish to npm, deploy Pages, push, change repository visibility or enable paid services without explicit approval.
 
 ## Read first
 

@@ -1,6 +1,8 @@
-# Public API (draft v0.3)
+# Public API (draft v0.4)
 
 Intended v0.1 surface. Declarations are a design target, not working code; final signatures are fixed by contract tests. All records are readonly and optional fields are omitted when unknown. Behaviour is defined in [CONTRACT.md](CONTRACT.md).
+
+The main entry exports `createReqmeta`, `createVisitorId` and the types below. Pure helpers stay internal until a consumer needs one. Adapters are subpath exports.
 
 ## Inputs
 
@@ -11,7 +13,7 @@ export interface HeaderReader {
   get(name: string): string | null;
 }
 
-export interface AnalyticsRequest {
+export interface RequestLike {
   readonly url: string;
   readonly headers: HeaderReader;
   readonly method?: string;
@@ -62,6 +64,8 @@ export interface Campaign {
   readonly id?: string;
 }
 
+export type Channel = 'paid' | 'email' | 'social' | 'search' | 'ai' | 'referral';
+
 export type DeviceType = 'desktop' | 'mobile' | 'tablet' | 'tv' | 'wearable' | 'console' | 'other';
 
 export interface ClientInfo {
@@ -71,6 +75,9 @@ export interface ClientInfo {
   readonly language?: string;
 }
 
+export type BotCategory =
+  'search' | 'ai-training' | 'ai-assistant' | 'preview' | 'seo' | 'monitoring' | 'other';
+
 export type ClassificationSignal =
   | 'document-navigation'
   | 'user-activated-navigation'
@@ -78,15 +85,14 @@ export type ClassificationSignal =
   | 'head-request'
   | 'sec-purpose-prefetch'
   | 'purpose-prefetch'
-  | 'known-crawler-agent'
-  | 'known-preview-agent'
+  | 'known-bot-agent'
   | 'known-programmatic-agent'
   | 'trusted-verified-bot'
-  | 'datacenter-network'
-  | 'hook-bot';
+  | 'datacenter-network';
 
 export interface Classification {
   readonly agent: 'browser' | 'bot' | 'programmatic' | 'unknown';
+  readonly botCategory?: BotCategory; // only when agent === 'bot'
   readonly purpose: 'navigation' | 'prefetch' | 'preview' | 'resource' | 'unknown';
   readonly signals: readonly ClassificationSignal[];
 }
@@ -98,7 +104,7 @@ export interface VisitorId {
   readonly validUntil?: number;
 }
 
-export interface AnalyticsData {
+export interface RequestMeta {
   readonly timestamp: number;
   readonly request: RequestInfo;
   readonly client: ClientInfo;
@@ -107,6 +113,7 @@ export interface AnalyticsData {
   readonly geo?: GeoLocation;
   readonly referrer?: Referrer;
   readonly campaign?: Campaign;
+  readonly channel?: Channel;
 }
 ```
 
@@ -126,10 +133,28 @@ export type IssueCode =
   | 'MISSING_VISITOR_SIGNAL'
   | 'VISITOR_ID_FAILED';
 
+export type AllowedHeader =
+  | 'user-agent'
+  | 'referer'
+  | 'accept-language'
+  | 'sec-ch-ua'
+  | 'sec-ch-ua-mobile'
+  | 'sec-ch-ua-platform'
+  | 'sec-fetch-mode'
+  | 'sec-fetch-dest'
+  | 'sec-fetch-site'
+  | 'sec-fetch-user'
+  | 'sec-purpose'
+  | 'purpose';
+
+export type IssueField =
+  'url' | 'method' | 'timestamp' | 'ip' | 'tenant' | 'geo' | 'network' | AllowedHeader;
+
 export interface Issue {
   readonly stage: 'extraction' | 'classification' | 'enrichment' | 'visitor-id';
   readonly code: IssueCode;
-  readonly capability?: 'geo' | 'client' | 'bot';
+  readonly capability?: 'geo' | 'network';
+  readonly field?: IssueField;
 }
 
 export type Result<T> =
@@ -165,28 +190,17 @@ export interface VisitorIdGenerator {
 export declare function createVisitorId(config: VisitorIdConfig): VisitorIdGenerator;
 ```
 
-## Hooks and privacy
+## Geo hook, network and privacy
 
 ```ts
-export interface ClientHints {
-  readonly brands?: readonly { readonly brand: string; readonly version: string }[];
-  readonly platform?: string;
-  readonly mobile?: boolean;
-}
+export type GeoHook = (
+  input: { readonly ip: string },
+  signal: AbortSignal,
+) => MaybePromise<GeoLocation | undefined>;
 
-export interface Hooks {
-  readonly geo?: (
-    input: { readonly ip?: string },
-    signal: AbortSignal,
-  ) => MaybePromise<GeoLocation | undefined>;
-  readonly client?: (
-    input: { readonly userAgent?: string; readonly hints?: ClientHints },
-    signal: AbortSignal,
-  ) => MaybePromise<Omit<ClientInfo, 'language'> | undefined>;
-  readonly bot?: (
-    input: { readonly userAgent?: string; readonly method?: string },
-    signal: AbortSignal,
-  ) => MaybePromise<{ readonly bot: boolean; readonly kind?: 'crawler' | 'preview' } | undefined>;
+export interface NetworkConfig {
+  /** Synchronous; decides datacenter evidence from a trusted ASN. */
+  readonly isDatacenter?: (asn: number) => boolean;
 }
 
 export interface PrivacyPolicy {
@@ -196,6 +210,7 @@ export interface PrivacyPolicy {
   readonly pathname?: boolean; // default true
   readonly referrer?: boolean; // default true
   readonly campaign?: boolean; // default true
+  readonly channel?: boolean; // default true
   readonly language?: boolean; // default true
 }
 ```
@@ -203,11 +218,12 @@ export interface PrivacyPolicy {
 ## Engine
 
 ```ts
-export interface AnalyticsConfig {
+export interface ReqmetaConfig {
   readonly visitorId?: VisitorIdConfig;
-  readonly hooks?: Hooks;
+  readonly hooks?: { readonly geo?: GeoHook };
+  readonly network?: NetworkConfig;
   readonly privacy?: PrivacyPolicy;
-  readonly timeoutMs?: number; // overall hook deadline
+  readonly timeoutMs?: number; // overall geo-hook deadline
 }
 
 export interface AnalyzeOptions {
@@ -215,38 +231,65 @@ export interface AnalyzeOptions {
   readonly timeoutMs?: number; // overrides config.timeoutMs
 }
 
-export interface Analytics {
+export interface Reqmeta {
   /** Synchronous, built-in detection only. No visitor ID, no hooks. */
-  local(request: AnalyticsRequest, context?: RequestContext): Result<AnalyticsData>;
-  /** local() plus visitor ID and hook refinements. */
+  inspect(request: RequestLike, context?: RequestContext): Result<RequestMeta>;
+  /** inspect() plus visitor ID and geo-hook enrichment. */
   analyze(
-    request: AnalyticsRequest,
+    request: RequestLike,
     context?: RequestContext,
     options?: AnalyzeOptions,
-  ): Promise<Result<AnalyticsData>>;
+  ): Promise<Result<RequestMeta>>;
 }
 
-export declare function createAnalytics(config?: AnalyticsConfig): Analytics;
+export declare function createReqmeta(config?: ReqmetaConfig): Reqmeta;
 ```
 
-Pure helpers (exported once contract-tested): `parseClient`, `classify`, `normalizeIp`, `extractCampaign`, `extractReferrer`, `parseAcceptLanguage`, `getRotationWindow`.
+## Adapters (subpath exports)
 
-Subpath `reqmeta/cloudflare` (milestone 5): `fromCloudflare(request)` → `RequestContext` built from `request.cf` and `CF-Connecting-IP` (country, region, city, ASN; `verifiedBot` only when Bot Management exposes it).
+```ts
+// reqmeta/cloudflare
+export declare function fromCloudflare(request: Request): RequestContext;
+
+// reqmeta/vercel
+export declare function fromVercel(request: RequestLike): RequestContext;
+
+// reqmeta/netlify
+export declare function fromNetlify(context: NetlifyContextLike): RequestContext;
+
+// reqmeta/node
+export interface NodeRequestLike {
+  readonly url?: string;
+  readonly method?: string;
+  readonly headers: Readonly<Record<string, string | readonly string[] | undefined>>;
+  readonly socket?: { readonly remoteAddress?: string; readonly encrypted?: boolean };
+}
+export interface FromNodeOptions {
+  readonly origin?: string; // e.g. 'https://example.com'; otherwise derived
+  readonly trustProxy?: number; // trusted proxy hops, default 0
+}
+export declare function fromNode(
+  req: NodeRequestLike,
+  options?: FromNodeOptions,
+): { readonly request: RequestLike; readonly context: RequestContext };
+```
+
+`NetlifyContextLike` and the Cloudflare `cf` shape are structural types covering only the fields read (CONTRACT §9).
 
 ## Example consumer
 
 ```ts
-import { createAnalytics } from 'reqmeta';
+import { createReqmeta } from 'reqmeta';
+import { fromCloudflare } from 'reqmeta/cloudflare';
 
-const analytics = createAnalytics({
-  visitorId: { secret: env.VISITOR_SECRET, namespace: 'shortener' },
-  privacy: { geo: 'country' },
-  timeoutMs: 150,
+const meta = createReqmeta({
+  visitorId: { secret: env.VISITOR_SECRET, namespace: 'my-app' },
+  network: { isDatacenter: (asn) => DATACENTER_ASNS.has(asn) }, // your list
 });
 
-const result = await analytics.analyze(request, { ip, tenant: workspaceId });
+const result = await meta.analyze(request, { ...fromCloudflare(request), tenant: workspaceId });
 
 if (result.ok) {
-  await store({ ...result.data, linkId }); // consumer owns storage and counting
+  await store(result.data); // the consumer owns storage and counting
 }
 ```
