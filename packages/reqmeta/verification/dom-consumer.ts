@@ -7,6 +7,10 @@ import {
   createReqmeta,
   createVisitorId,
 } from 'reqmeta';
+import { fromCloudflare } from 'reqmeta/cloudflare';
+import { fromNetlify } from 'reqmeta/netlify';
+import { type NodeRequestLike, fromNode } from 'reqmeta/node';
+import { fromVercel } from 'reqmeta/vercel';
 
 const geo: GeoHook = (input, signal) =>
   signal.aborted ? undefined : { country: input.ip ? 'DE' : 'FR' };
@@ -27,4 +31,15 @@ export async function consume(request: Request): Promise<string | undefined> {
   return local.ok && full.ok && id.ok
     ? (full.data.channel ?? full.data.classification.agent)
     : undefined;
+}
+
+export function adapters(request: Request, nodeRequest: NodeRequestLike): unknown[] {
+  const node = fromNode(nodeRequest, { trustProxy: 1, origin: 'https://example.com' });
+
+  return [
+    fromCloudflare(request),
+    fromVercel(request),
+    fromNetlify({ ip: '192.0.2.1', geo: { country: { code: 'DE' } } }),
+    meta.inspect(node.request, node.context),
+  ];
 }

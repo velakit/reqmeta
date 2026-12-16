@@ -261,10 +261,14 @@ export declare function createReqmeta(config?: ReqmetaConfig): Reqmeta;
 
 ```ts
 // reqmeta/cloudflare
-export declare function fromCloudflare(request: Request): RequestContext;
+export interface CloudflareRequestLike {
+  readonly headers: HeaderReader;
+  readonly cf?: CloudflareProperties | null; // country, regionCode, city, timezone, asn, botManagement
+}
+export declare function fromCloudflare(request: CloudflareRequestLike): RequestContext;
 
 // reqmeta/vercel
-export declare function fromVercel(request: RequestLike): RequestContext;
+export declare function fromVercel(request: { readonly headers: HeaderReader }): RequestContext;
 
 // reqmeta/netlify
 export declare function fromNetlify(context: NetlifyContextLike): RequestContext;

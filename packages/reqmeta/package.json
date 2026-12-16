@@ -1,7 +1,7 @@
 {
   "name": "reqmeta",
   "version": "0.0.0",
-  "description": "Request metadata, classification and rotating visitor IDs for server-side TypeScript",
+  "description": "Privacy-first request metadata for server-side TypeScript: classification, traffic channels and rotating visitor IDs",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -26,14 +26,34 @@
     "request",
     "user-agent",
     "utm",
+    "referrer",
     "bot-detection",
+    "ai-crawlers",
     "visitor-id",
-    "link-shortener"
+    "privacy",
+    "cloudflare-workers",
+    "edge"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./cloudflare": {
+      "types": "./dist/adapters/cloudflare.d.ts",
+      "import": "./dist/adapters/cloudflare.js"
+    },
+    "./vercel": {
+      "types": "./dist/adapters/vercel.d.ts",
+      "import": "./dist/adapters/vercel.js"
+    },
+    "./netlify": {
+      "types": "./dist/adapters/netlify.d.ts",
+      "import": "./dist/adapters/netlify.js"
+    },
+    "./node": {
+      "types": "./dist/adapters/node.d.ts",
+      "import": "./dist/adapters/node.js"
     }
   },
   "scripts": {
@@ -41,10 +61,12 @@
     "prepublishOnly": "bun run build",
     "test": "bun test ./test",
     "typecheck": "tsc -p tsconfig.check.json --noEmit",
-    "check-types": "tsc -p tsconfig.check.json --noEmit"
+    "check-types": "tsc -p tsconfig.check.json --noEmit",
+    "smoke:workers": "node verification/workers-smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.4.1",
+    "miniflare": "4.20260730.0",
     "typescript": "^6.0.3"
   },
   "engines": {

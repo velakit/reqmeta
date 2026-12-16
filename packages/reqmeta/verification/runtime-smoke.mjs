@@ -1,5 +1,9 @@
 // Imports the built package by name, the way a consumer would, and runs the engine end to end.
 import { createReqmeta, createVisitorId } from 'reqmeta';
+import { fromCloudflare } from 'reqmeta/cloudflare';
+import { fromNetlify } from 'reqmeta/netlify';
+import { fromNode } from 'reqmeta/node';
+import { fromVercel } from 'reqmeta/vercel';
 
 const fail = (message) => {
   throw new Error(`runtime smoke: ${message}`);
@@ -43,5 +47,22 @@ const id = await createVisitorId({ secret: 's', namespace: 'n', signals: ['ip'] 
 });
 
 if (!id.ok || id.data?.id.length !== 43) fail('standalone visitor ID');
+
+const headers = new Headers({ 'cf-connecting-ip': '192.0.2.1', 'x-real-ip': '192.0.2.1' });
+
+if (fromCloudflare({ headers, cf: { country: 'DE' } }).geo?.country !== 'DE')
+  fail('cloudflare adapter');
+
+if (fromVercel({ headers }).ip !== '192.0.2.1') fail('vercel adapter');
+
+if (fromNetlify({ ip: '192.0.2.1' }).ip !== '192.0.2.1') fail('netlify adapter');
+
+const node = fromNode({
+  url: '/',
+  headers: { host: 'example.com' },
+  socket: { remoteAddress: '192.0.2.1' },
+});
+
+if (!engine.inspect(node.request, node.context).ok) fail('node adapter');
 
 console.log('runtime smoke ok');
