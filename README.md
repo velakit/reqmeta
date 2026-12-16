@@ -2,7 +2,7 @@
 
 Workspace for the [`reqmeta`](packages/reqmeta) library and its [documentation site](apps/docs).
 
-> **Pre-release.** Planning and scaffolding only; no library features are implemented yet.
+> **Unreleased.** v0.1 is implemented and tested; it is not yet published to npm.
 
 ## Layout
 

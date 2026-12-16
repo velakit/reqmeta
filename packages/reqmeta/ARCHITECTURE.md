@@ -39,4 +39,4 @@ Create modules as needed rather than up front. No persistence ports, event bus, 
 
 ## Runtime rules
 
-Standard Web APIs only. No import-time work, env reads, filesystem, network or Node built-ins (the Node adapter reads `IncomingMessage` properties structurally). Declarations are type-checked without Node types (`tsconfig.dom.json`). The packed tarball is smoke-tested in Node and Bun now, Cloudflare Workers from milestone 6.
+Standard Web APIs only. No import-time work, env reads, filesystem, network or Node built-ins (the Node adapter reads `IncomingMessage` properties structurally). Declarations are type-checked without Node types (`tsconfig.dom.json`). The built package is smoke-tested in Node, Bun and Cloudflare Workers (workerd via Miniflare).

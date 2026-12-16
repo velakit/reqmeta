@@ -27,7 +27,7 @@ Property tests for IP canonicalization idempotence, rotation-window containment,
 
 ## Runtimes
 
-Node 22+ and pinned Bun in CI now; Cloudflare Workers (workerd) from milestone 6; Deno later. Claim only what CI runs.
+Node 22+, pinned Bun and Cloudflare Workers (workerd via Miniflare, `verification/workers-smoke.mjs`) in CI; Deno later. Claim only what CI runs.
 
 ## Benchmarks (later)
 

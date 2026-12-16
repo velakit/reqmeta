@@ -64,11 +64,11 @@ Client and bot hooks, provider fallback chains, per-provider timeouts, external 
 
 ## Open before v0.1 freeze
 
-- Exact input limits (CONTRACT §2).
-- Final agent list per bot category, with vendor documentation sources (milestone 2).
-- Final `utm_medium` values and AI, webmail, social and search domain lists (milestone 3).
-- Whether `region` and `city` geo levels need extra validation beyond length and type.
-- Golden byte vectors for visitor payload v1.
+- Review the proposed implementation amendments (033–039).
+- Confirm input limits (CONTRACT §2); implemented as drafted.
+- Review the agent list (`src/domain/agents.ts`) and channel lists (`src/domain/channels.ts`) against current vendor documentation.
+- Golden visitor-ID vectors are published (docs → Visitor ID); confirm before freezing payload v1.
+- Whether `region` and `city` geo levels need validation beyond format and length.
 
 ## Rationale notes
 

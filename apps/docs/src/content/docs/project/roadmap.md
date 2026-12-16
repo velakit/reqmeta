@@ -3,18 +3,22 @@ title: Status and roadmap
 description: What exists today and what is planned for reqmeta.
 ---
 
-reqmeta has no released version. The repository currently holds the workspace, tooling and planning documents.
+**v0.1 is implemented and tested but not yet released to npm.**
 
-## Planned for v0.1
+## In v0.1
 
-1. **Request parsing:** URL, allowlisted headers, trusted IP, UTM campaign, referrer and language, with bounded inputs.
-2. **Classification:** basic browser, OS and device parsing; who sent the request and why, with the evidence behind it. Bots are grouped into categories, including AI crawlers versus fetches an AI assistant makes for a user.
-3. **Channels:** paid, email, social, search, AI or referral, from `utm_medium` or the referrer.
-4. **Visitor ID:** HMAC-SHA256 with rotation windows and published test vectors.
-5. **Engine and privacy:** `createReqmeta()` with synchronous `inspect()` and async `analyze()`, an optional geo hook with a deadline, and a privacy policy.
-6. **Adapters and docs:** Cloudflare, Vercel, Netlify and Node adapters, recipes for Bun, Deno and Hono, and a guide to choosing a geo source. This completes v0.1.0.
-7. **Demo:** a link-shortener Worker that uses reqmeta.
+- **Request parsing:** URL, allowlisted headers, trusted IP canonicalization, UTM campaign, referrer and language, with bounded inputs.
+- **Classification:** browser, OS and device; agent, bot category (including AI crawlers versus AI assistants) and purpose, with evidence.
+- **Channels:** paid, email, social, search, AI or referral.
+- **Visitor ID:** HMAC-SHA256 with UTC rotation windows and published test vectors.
+- **Engine:** `createReqmeta()` with `inspect()` and `analyze()`, an optional geo hook under a deadline, and a privacy policy.
+- **Adapters:** Cloudflare, Vercel, Netlify and Node.js, plus recipes for Bun, Deno and Hono.
+- **Verified on:** Node.js 22+, Bun and Cloudflare Workers (workerd) in CI.
 
-## After v0.1
+## Next
 
-In-app browser detection, possibly ad click ID flags, client and bot hooks, more platform adapters, provider fallback chains and external key providers, when real use asks for them.
+- A link-shortener demo Worker that uses reqmeta.
+
+## Later
+
+In-app browser detection (Instagram, Facebook, TikTok, LinkedIn webviews); possibly ad click ID presence flags; client and bot hooks; CloudFront, Fastly and Akamai adapters; Deno in CI; provider fallback chains; per-window keys that are deleted after use; benchmarks. Driven by real use.

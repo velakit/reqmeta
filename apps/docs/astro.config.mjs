@@ -17,8 +17,7 @@ export default defineConfig({
     starlight({
       plugins: [starlightLinksValidator()],
       title: 'reqmeta',
-      description:
-        'Request metadata, classification and rotating visitor IDs for server-side TypeScript.',
+      description: 'Privacy-first request metadata for server-side TypeScript.',
       favicon: '/favicon.svg',
       social: [
         {
@@ -32,6 +31,43 @@ export default defineConfig({
       },
       lastUpdated: true,
       sidebar: [
+        {
+          label: 'Start',
+          items: [
+            { label: 'Install', slug: 'start/install' },
+            { label: 'Quickstart', slug: 'start/quickstart' },
+          ],
+        },
+        {
+          label: 'Concepts',
+          items: [
+            { label: 'Trusted context', slug: 'concepts/trusted-context' },
+            { label: 'inspect() and analyze()', slug: 'concepts/lifecycle' },
+            { label: 'Classification', slug: 'concepts/classification' },
+            { label: 'Channels', slug: 'concepts/channels' },
+            { label: 'Visitor ID', slug: 'concepts/visitor-id' },
+            { label: 'Privacy and limits', slug: 'concepts/privacy' },
+          ],
+        },
+        {
+          label: 'Guides',
+          items: [
+            { label: 'Choosing a geo source', slug: 'guides/geo-sources' },
+            { label: 'Cloudflare Workers', slug: 'guides/cloudflare' },
+            { label: 'Vercel', slug: 'guides/vercel' },
+            { label: 'Netlify', slug: 'guides/netlify' },
+            { label: 'Node.js and frameworks', slug: 'guides/node' },
+            { label: 'Bun, Deno and Hono', slug: 'guides/other-runtimes' },
+            { label: 'Counting clicks', slug: 'guides/counting' },
+          ],
+        },
+        {
+          label: 'Reference',
+          items: [
+            { label: 'API', slug: 'reference/api' },
+            { label: 'Results and issues', slug: 'reference/issues' },
+          ],
+        },
         {
           label: 'Project',
           items: [{ label: 'Status and roadmap', slug: 'project/roadmap' }],
