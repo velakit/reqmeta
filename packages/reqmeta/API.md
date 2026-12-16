@@ -86,6 +86,7 @@ export type ClassificationSignal =
   | 'sec-purpose-prefetch'
   | 'purpose-prefetch'
   | 'known-bot-agent'
+  | 'generic-bot-agent'
   | 'known-programmatic-agent'
   | 'trusted-verified-bot'
   | 'datacenter-network';

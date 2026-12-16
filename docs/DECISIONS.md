@@ -53,6 +53,7 @@ Amendments to the contract are recorded here with a version. "Agreed" means conf
 | 033 | New issue codes `INVALID_METHOD` (non-token method) and `INVALID_CONTEXT` (invalid tenant, geo, network, verifiedBot) | Proposed |
 | 034 | An oversized URL is fatal with `INPUT_TOO_LARGE` (field `url`); unlike optional values it cannot be omitted           | Proposed |
 | 035 | `IssueField` gains `verifiedBot` and `language` (the latter for a missing visitor-ID language signal)                 | Proposed |
+| 037 | `generic-bot-agent` signal for self-declared bots missing from the list: `agent: bot`, no `botCategory`               | Proposed |
 | 036 | Non-HTTP(S) referrers are absent without an issue; only unparseable values give `INVALID_HEADER`                      | Proposed |
 
 ## Deferred (not rejected)
