@@ -45,7 +45,16 @@ export async function runGeoHook(
     return { issues: [] };
   }
 
-  const { geo, invalid } = validateGeo(outcome.value);
+  let validation: ReturnType<typeof validateGeo>;
+
+  try {
+    validation = validateGeo(outcome.value);
+  } catch {
+    // Untrusted result, for example a throwing getter: never surface its error.
+    return { issues: [enrichmentIssue('INVALID_HOOK_RESULT')] };
+  }
+
+  const { geo, invalid } = validation;
 
   if (invalid || geo === undefined) {
     return { issues: [enrichmentIssue('INVALID_HOOK_RESULT')] };

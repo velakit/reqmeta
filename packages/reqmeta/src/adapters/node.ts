@@ -62,11 +62,12 @@ function pathOf(target: string | undefined): string {
     return target;
   }
 
-  // Absolute-form request target (proxies): keep only path and query.
+  // Absolute-form request target (proxies): keep only path and query. Anything else, such as a
+  // non-special scheme whose path does not start with "/", must not be pasted after the host.
   try {
     const url = new URL(target);
 
-    return `${url.pathname}${url.search}`;
+    return url.pathname.startsWith('/') ? `${url.pathname}${url.search}` : '/';
   } catch {
     return '/';
   }
@@ -113,9 +114,22 @@ export function fromNode(req: NodeRequestLike, options?: FromNodeOptions): NodeC
   const ip = chain[chain.length - 1 - hops];
   const headers: HeaderReader = { get: (name) => header(name) ?? null };
 
+  let url = '';
+
+  if (base !== undefined) {
+    const candidate = `${base}${pathOf(req.url)}`;
+
+    // Defence in depth: the request target must never change the origin.
+    try {
+      url = new URL(candidate).origin === new URL(base).origin ? candidate : `${base}/`;
+    } catch {
+      url = '';
+    }
+  }
+
   return {
     request: {
-      url: base === undefined ? '' : `${base}${pathOf(req.url)}`,
+      url,
       headers,
       ...(req.method !== undefined && { method: req.method }),
     },

@@ -126,9 +126,16 @@ function signalValue(
     }
 
     case 'userAgent': {
-      const ua = input.userAgent;
+      // Same normalization as the engine's header snapshot: trimmed, printable.
+      const ua = typeof input.userAgent === 'string' ? input.userAgent.trim() : '';
 
-      if (typeof ua !== 'string' || ua.trim() === '') {
+      if (ua === '') {
+        return undefined;
+      }
+
+      if (!isPrintable(ua)) {
+        issues.push({ stage: 'visitor-id', code: 'INVALID_HEADER', field: 'user-agent' });
+
         return undefined;
       }
 

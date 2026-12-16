@@ -62,7 +62,7 @@ Normative behaviour for reqmeta v0.1. MUST and SHOULD describe acceptance behavi
 - Opt-in. Available standalone (`createVisitorId`) and through the engine.
 - HMAC-SHA256 via Web Crypto; full 32-byte digest, base64url without padding (43 chars).
 - Requires an application `namespace`; the optional `tenant` is combined structurally and cannot override it.
-- Default signals: canonical IP and raw non-blank user agent. Optional: first preferred language. A missing configured signal yields no ID and `MISSING_VISITOR_SIGNAL`.
+- Default signals: canonical IP and the non-blank user agent, trimmed exactly as the engine's header snapshot trims it (control characters give `INVALID_HEADER` and no signal). Optional: first preferred language. A missing configured signal yields no ID and `MISSING_VISITOR_SIGNAL`.
 - **Rotation.** `daily` (default, UTC), `weekly` (Monday 00:00 UTC), `monthly` (1st, UTC), `{ intervalMs }` (positive safe integer, anchored to the Unix epoch) or `never` (null bounds). Windows are half-open `[start, end)`. Overflow is rejected.
 - **Payload v1.** UTF-8 JSON array in fixed order: `["reqmeta:visitor",1,namespace,tenantOrNull,rotationTag,windowStartOrNull,windowEndOrNull,[[signal,value],...]]`, signals in fixed order, explicit nulls, JSON escaping (no delimiter concatenation). Byte-level test vectors are published before v0.1.
 - **Key.** A static secret only in v0.1 (external key provider _deferred_). Strings are UTF-8 (no implicit base64). Empty secrets are rejected; at least 32 random bytes are recommended. The secret is copied at factory creation and imported as a non-extractable HMAC key. Changing the secret breaks ID continuity.

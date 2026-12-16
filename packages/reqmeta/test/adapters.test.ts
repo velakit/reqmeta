@@ -181,6 +181,15 @@ describe('fromNode', () => {
     );
   });
 
+  it.each(['x:@evil.example', 'x:.evil.example', 'a:b', 'mailto:someone'])(
+    'never lets target %p change the host',
+    (url: string) => {
+      const built = fromNode(nodeReq({ url })).request.url;
+
+      expect(new URL(built).hostname).toBe('example.com');
+    },
+  );
+
   it('gives an empty URL (fatal in the engine) without a usable host', () => {
     expect(fromNode(nodeReq({ headers: {} })).request.url).toBe('');
     expect(fromNode(nodeReq({ headers: { host: 'bad host/x' } })).request.url).toBe('');

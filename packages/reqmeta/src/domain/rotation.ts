@@ -81,7 +81,11 @@ export function getRotationWindow(
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth();
 
-    return bounded('monthly', Date.UTC(year, month, 1), Date.UTC(year, month + 1, 1));
+    // setUTCFullYear, unlike Date.UTC, does not map years 0–99 to 1900–1999.
+    const start = new Date(0).setUTCFullYear(year, month, 1);
+    const end = new Date(0).setUTCFullYear(year, month + 1, 1);
+
+    return bounded('monthly', start, end);
   }
 
   const { intervalMs } = rotation;

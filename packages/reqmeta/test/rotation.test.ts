@@ -48,6 +48,14 @@ describe('getRotationWindow', () => {
     expect(getRotationWindow('monthly', utc(2027, 0, 1))?.start).toBe(utc(2027, 0, 1));
   });
 
+  it('monthly windows are correct for years 0–99', () => {
+    const june = new Date(0).setUTCFullYear(50, 5, 15);
+    const window = getRotationWindow('monthly', june);
+
+    expect(window?.start).toBe(new Date(0).setUTCFullYear(50, 5, 1));
+    expect(window?.end).toBe(new Date(0).setUTCFullYear(50, 6, 1));
+  });
+
   it('custom intervals are anchored to the epoch', () => {
     expect(getRotationWindow({ intervalMs: 3_600_000 }, utc(2026, 11, 16, 12, 30))).toEqual({
       tag: 'interval:3600000',

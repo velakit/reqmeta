@@ -8,7 +8,10 @@ export type ParsedClient = Omit<ClientInfo, 'language'>;
 
 interface Rule {
   readonly name: string;
+  /** Captures the version. Patterns never chain `.*` between tokens (no super-linear backtracking). */
   readonly pattern: RegExp;
+  /** Further tokens that must all be present, tested independently. */
+  readonly requires?: readonly RegExp[];
 }
 
 // Order matters: Chromium derivatives and iOS wrappers before Chrome; Chrome before Safari.
@@ -21,10 +24,14 @@ const BROWSERS: readonly Rule[] = [
   { name: 'UC Browser', pattern: /\bUCBrowser\/(\d[\d.]*)/ },
   { name: 'Firefox', pattern: /\b(?:FxiOS|Firefox)\/(\d[\d.]*)/ },
   { name: 'Chrome', pattern: /\bCriOS\/(\d[\d.]*)/ },
-  { name: 'Android WebView', pattern: /; wv\).*?\bChrome\/(\d[\d.]*)/ },
+  { name: 'Android WebView', pattern: /\bChrome\/(\d[\d.]*)/, requires: [/; wv\)/] },
   { name: 'Chrome', pattern: /\b(?:HeadlessChrome|Chrome|Chromium)\/(\d[\d.]*)/ },
-  { name: 'Android Browser', pattern: /\bAndroid\b.*?\bVersion\/(\d[\d.]*).*?\bSafari\// },
-  { name: 'Safari', pattern: /\bVersion\/(\d[\d.]*).*?\bSafari\// },
+  {
+    name: 'Android Browser',
+    pattern: /\bVersion\/(\d[\d.]*)/,
+    requires: [/\bAndroid\b/, /\bSafari\//],
+  },
+  { name: 'Safari', pattern: /\bVersion\/(\d[\d.]*)/, requires: [/\bSafari\//] },
 ];
 
 function isIosWebView(ua: string): boolean {
@@ -43,13 +50,17 @@ const WINDOWS_VERSIONS: Readonly<Record<string, string>> = {
 };
 
 const TV =
-  /\b(?:SmartTV|SMART-TV|Smart-TV|SmartHub|HbbTV|NetCast|Web0S|webOS\.TV|BRAVIA|AppleTV|CrKey|Roku|AFT[A-Z]\w*|GoogleTV|Android TV)\b|\bTizen\b.*\bTV\b/i;
+  /\b(?:SmartTV|SMART-TV|Smart-TV|SmartHub|HbbTV|NetCast|Web0S|webOS\.TV|BRAVIA|AppleTV|CrKey|Roku|AFT[A-Z]\w*|GoogleTV|Android TV)\b/i;
 const CONSOLE = /\b(?:PlayStation|Xbox|Nintendo)\b/i;
 const WEARABLE = /\b(?:Wear OS|wearable)\b|\bWatch\b/i;
 const DESKTOP_OS = new Set(['Windows', 'macOS', 'Linux', 'ChromeOS']);
 
 function parseBrowser(ua: string): NameVersion | undefined {
-  for (const { name, pattern } of BROWSERS) {
+  for (const { name, pattern, requires = [] } of BROWSERS) {
+    if (!requires.every((token) => token.test(ua))) {
+      continue;
+    }
+
     const version = pattern.exec(ua)?.[1];
 
     if (version !== undefined) {
@@ -71,10 +82,14 @@ function parseOs(ua: string): NameVersion | undefined {
     return { name: 'Windows', version: WINDOWS_VERSIONS[windows] ?? windows };
   }
 
-  const apple = /\b(iPhone|iPod|iPad)\b.*?\bOS (\d+(?:_\d+)*)/.exec(ua);
+  const apple = /\b(iPhone|iPod|iPad)\b/.exec(ua);
+  const appleVersion = apple ? /\bOS (\d+(?:_\d+)*)/.exec(ua.slice(apple.index))?.[1] : undefined;
 
-  if (apple?.[2] !== undefined) {
-    return { name: apple[1] === 'iPad' ? 'iPadOS' : 'iOS', version: apple[2].replaceAll('_', '.') };
+  if (apple && appleVersion !== undefined) {
+    return {
+      name: apple[1] === 'iPad' ? 'iPadOS' : 'iOS',
+      version: appleVersion.replaceAll('_', '.'),
+    };
   }
 
   if (/\bAndroid\b/.test(ua)) {
@@ -105,7 +120,7 @@ function parseOs(ua: string): NameVersion | undefined {
 }
 
 function parseDevice(ua: string, os: NameVersion | undefined): DeviceType | undefined {
-  if (TV.test(ua)) {
+  if (TV.test(ua) || (/\bTizen\b/.test(ua) && /\bTV\b/.test(ua))) {
     return 'tv';
   }
 
@@ -231,11 +246,14 @@ export function parseClient(headers: HeaderSnapshot): ParsedClient {
 
   const hinted = brandBrowser(parseBrands(headers['sec-ch-ua']));
 
+  // Only a specific brand refines a generic Chrome name; hints never invent a browser.
   if (
     hinted &&
-    (browser === undefined || (browser.name === 'Chrome' && hinted.name !== 'Chrome'))
+    browser?.name === 'Chrome' &&
+    hinted.name !== 'Chrome' &&
+    hinted.name !== 'Chromium'
   ) {
-    browser = hinted.name === 'Chromium' && browser ? browser : { ...browser, ...hinted };
+    browser = hinted;
   }
 
   const platform = PLATFORM_NAMES.get(unquote(headers['sec-ch-ua-platform']) ?? '');

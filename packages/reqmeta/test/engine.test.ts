@@ -302,6 +302,20 @@ describe('geo hook', () => {
     expect(meta.geo).toEqual({ country: 'NL' });
   });
 
+  it('treats a throwing result getter as an invalid result without leaking its error', async () => {
+    const hook = (() => ({
+      get country(): string {
+        throw new Error(`boom ${IP}`);
+      },
+    })) as unknown as GeoHook;
+    const result = await createReqmeta({ hooks: { geo: hook } }).analyze(click(), { ip: IP });
+
+    expect(result.issues).toEqual([
+      { stage: 'enrichment', code: 'INVALID_HOOK_RESULT', capability: 'geo' },
+    ]);
+    expect(JSON.stringify(result)).not.toContain('boom');
+  });
+
   it('accepts sync and async results and drops unknown fields', async () => {
     const sync = data(
       await createReqmeta({ hooks: { geo: () => ({ country: 'nl', lat: 1 }) as never } }).analyze(

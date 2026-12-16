@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { HeaderSnapshot } from '../src/domain/headers.js';
+import { matchAgent } from '../src/domain/agents.js';
 import { parseBrands, parseClient } from '../src/domain/client.js';
 import { BROWSER_UAS as UA } from './fixtures/user-agents.js';
 
@@ -76,11 +77,7 @@ describe('parseClient', () => {
         'sec-ch-ua-platform': '"Windows"',
         'sec-ch-ua-mobile': '?0',
       }),
-    ).toEqual({
-      browser: { name: 'Chrome', version: '131' },
-      os: { name: 'Windows' },
-      device: 'desktop',
-    });
+    ).toEqual({ os: { name: 'Windows' }, device: 'desktop' });
 
     expect(parseClient({ 'sec-ch-ua-platform': '"Android"', 'sec-ch-ua-mobile': '?1' })).toEqual({
       os: { name: 'Android' },
@@ -91,6 +88,18 @@ describe('parseClient', () => {
     expect(ua(UA.chromeMac, { 'sec-ch-ua-platform': '"Windows"' }).os?.name).toBe('macOS');
   });
 
+  it('never invents a browser from hints alone', () => {
+    const client = ua('MyScraper/1.0', { 'sec-ch-ua': '"Google Chrome";v="120"' });
+
+    expect(client.browser).toBeUndefined();
+  });
+
+  it('does not carry the Chrome version over to a versionless brand', () => {
+    expect(ua(UA.chromeWindows, { 'sec-ch-ua': '"Brave";v=""' }).browser).toEqual({
+      name: 'Brave',
+    });
+  });
+
   it('bounds the brand list', () => {
     const many = Array.from({ length: 40 }, (_, index) => `"B${index}";v="1"`).join(', ');
 
@@ -99,6 +108,12 @@ describe('parseClient', () => {
 
   it('stays fast on adversarial input', () => {
     const inputs = [
+      `${'Android '.repeat(170)}Version/${'1'.repeat(2728)}`,
+      `${'Version/1'.repeat(450)}`,
+      `${'iPhone '.repeat(580)}`,
+      `${'Tizen '.repeat(680)}`,
+      `${'; wv) '.repeat(680)}`,
+      `${'(compatible; '.repeat(310)}`,
       `(compatible;${'a'.repeat(4000)}`,
       `iPhone ${'AppleWebKit/1 '.repeat(280)}`,
       `${'a'.repeat(4000)}/`,
@@ -108,6 +123,7 @@ describe('parseClient', () => {
 
     for (const input of inputs) {
       ua(input);
+      matchAgent(input);
     }
 
     expect(performance.now() - started).toBeLessThan(50);

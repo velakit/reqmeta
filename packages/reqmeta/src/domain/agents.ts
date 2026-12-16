@@ -75,13 +75,25 @@ export const PROGRAMMATIC_PATTERN =
 
 /** Self-declared bots not in the known list: "(compatible; FooBot/1.0", "FooCrawler/2", "+https://…". */
 // Patterns are kept free of nested or overlapping quantifiers (no super-linear backtracking).
-const COMPATIBLE_BOT = /\(compatible;[^)]*(?:bot|crawler|spider)\b/i;
+const COMPATIBLE_BOT_WORD = /(?:bot|crawler|spider)\b/i;
 const CONTACT_URL = /\+https?:\/\//i;
 const BOT_WORD = /bot|crawler|spider/i;
 
 function isGenericBot(ua: string): boolean {
-  if (COMPATIBLE_BOT.test(ua) || CONTACT_URL.test(ua)) {
+  if (CONTACT_URL.test(ua)) {
     return true;
+  }
+
+  // First "(compatible; …)" segment only.
+  const compatible = ua.indexOf('(compatible;');
+
+  if (compatible !== -1) {
+    const end = ua.indexOf(')', compatible);
+    const segment = ua.slice(compatible, end === -1 ? undefined : end);
+
+    if (COMPATIBLE_BOT_WORD.test(segment)) {
+      return true;
+    }
   }
 
   // First product token, for example "FooCrawler/2.1".

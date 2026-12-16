@@ -264,6 +264,19 @@ describe('createVisitorId', () => {
     ]);
   });
 
+  it('normalizes the user agent like the engine', async () => {
+    const generator = createVisitorId(BASE);
+    const padded = await generator.generate({ ...INPUT, userAgent: `  ${UA_STRING} ` });
+    const control = await generator.generate({ ...INPUT, userAgent: 'a\nb' });
+
+    expect(padded.ok && padded.data?.id).toBe(GOLDEN.dailyNoTenant);
+    expect(control.issues[0]).toEqual({
+      stage: 'visitor-id',
+      code: 'INVALID_HEADER',
+      field: 'user-agent',
+    });
+  });
+
   it('never truncates an oversized user agent', async () => {
     const result = await createVisitorId(BASE).generate({ ...INPUT, userAgent: 'a'.repeat(4097) });
 
