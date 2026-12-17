@@ -30,7 +30,7 @@ Read them with an MMDB reader such as `maxmind` (MIT) and wire it as the geo hoo
 
 ```ts
 import { open } from 'maxmind';
-import { createReqmeta } from 'reqmeta';
+import { createReqmeta } from '@velakit/reqmeta';
 
 const lookup = await open('/data/GeoLite2-City.mmdb'); // you download and refresh it
 

@@ -12,5 +12,5 @@ First release.
 - Opt-in visitor ID: HMAC-SHA256 over payload v1, UTC rotation windows, namespace and tenant scoping; standalone `createVisitorId()`.
 - Optional geo hook under a deadline (`timeoutMs`, `AbortSignal`).
 - Privacy policy with country-level geo and versions off by default.
-- Adapters: `reqmeta/cloudflare`, `reqmeta/vercel`, `reqmeta/netlify`, `reqmeta/node`.
+- Adapters: `@velakit/reqmeta/cloudflare`, `@velakit/reqmeta/vercel`, `@velakit/reqmeta/netlify`, `@velakit/reqmeta/node`.
 - Zero runtime dependencies; tested on Node.js 22+, Bun and Cloudflare Workers.

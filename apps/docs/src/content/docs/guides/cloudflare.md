@@ -4,8 +4,8 @@ description: fromCloudflare reads request.cf and CF-Connecting-IP.
 ---
 
 ```ts
-import { createReqmeta } from 'reqmeta';
-import { fromCloudflare } from 'reqmeta/cloudflare';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare';
 
 const meta = createReqmeta({
   network: { isDatacenter: (asn) => DATACENTER_ASNS.has(asn) }, // optional, your list

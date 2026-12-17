@@ -295,8 +295,8 @@ export declare function fromNode(
 ## Example consumer
 
 ```ts
-import { createReqmeta } from 'reqmeta';
-import { fromCloudflare } from 'reqmeta/cloudflare';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare';
 
 const meta = createReqmeta({
   visitorId: { secret: env.VISITOR_SECRET, namespace: 'my-app' },

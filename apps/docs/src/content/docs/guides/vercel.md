@@ -4,8 +4,8 @@ description: fromVercel reads the x-vercel-ip-* headers.
 ---
 
 ```ts
-import { createReqmeta } from 'reqmeta';
-import { fromVercel } from 'reqmeta/vercel';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromVercel } from '@velakit/reqmeta/vercel';
 
 const meta = createReqmeta();
 

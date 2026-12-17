@@ -17,7 +17,7 @@ const meta = createReqmeta({
 Or standalone:
 
 ```ts
-import { createVisitorId } from 'reqmeta';
+import { createVisitorId } from '@velakit/reqmeta';
 
 const visitor = createVisitorId({ secret, namespace: 'my-app' });
 const result = await visitor.generate({ timestamp: Date.now(), ip, userAgent, tenant });

@@ -109,10 +109,10 @@ interface VisitorIdGenerator {
 ## Adapters
 
 ```ts
-import { fromCloudflare } from 'reqmeta/cloudflare'; // (request) => RequestContext
-import { fromVercel } from 'reqmeta/vercel'; //         (request) => RequestContext
-import { fromNetlify } from 'reqmeta/netlify'; //       (context) => RequestContext
-import { fromNode } from 'reqmeta/node'; // (req, { origin?, trustProxy? }) => { request, context }
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare'; // (request) => RequestContext
+import { fromVercel } from '@velakit/reqmeta/vercel'; //         (request) => RequestContext
+import { fromNetlify } from '@velakit/reqmeta/netlify'; //       (context) => RequestContext
+import { fromNode } from '@velakit/reqmeta/node'; // (req, { origin?, trustProxy? }) => { request, context }
 ```
 
-The authoritative behaviour is [CONTRACT.md](https://github.com/yarychh/reqmeta/blob/main/packages/reqmeta/CONTRACT.md) in the repository.
+The authoritative behaviour is [CONTRACT.md](https://github.com/velakit/reqmeta/blob/main/packages/reqmeta/CONTRACT.md) in the repository.

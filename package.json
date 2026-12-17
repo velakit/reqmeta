@@ -10,7 +10,7 @@
     "dev": "bun run --filter '*' dev",
     "build": "bun run --filter '*' build",
     "check-types": "bun run --filter '*' check-types",
-    "test": "bun run --filter reqmeta test",
+    "test": "bun run --filter @velakit/reqmeta test",
     "lint": "eslint .",
     "lint:fix": "eslint --fix",
     "fmt": "prettier --write .",

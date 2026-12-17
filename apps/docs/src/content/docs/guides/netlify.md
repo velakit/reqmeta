@@ -5,8 +5,8 @@ description: fromNetlify reads the function context.
 
 ```ts
 import type { Context } from '@netlify/functions';
-import { createReqmeta } from 'reqmeta';
-import { fromNetlify } from 'reqmeta/netlify';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromNetlify } from '@velakit/reqmeta/netlify';
 
 const meta = createReqmeta();
 

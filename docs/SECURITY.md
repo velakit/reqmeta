@@ -20,4 +20,4 @@ Bound input sizes and parser work; avoid regex backtracking, prototype pollution
 
 ## Reporting
 
-Use GitHub private vulnerability reporting on `yarychh/reqmeta` once the repository is public. Never post real secrets or visitor data in issues. Before v0.1, review this threat model, licences, test vectors and workflow permissions.
+Use GitHub private vulnerability reporting on `velakit/reqmeta` once the repository is public. Never post real secrets or visitor data in issues. Before v0.1, review this threat model, licences, test vectors and workflow permissions.

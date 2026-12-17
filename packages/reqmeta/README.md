@@ -13,8 +13,8 @@ Privacy-first request metadata for server-side TypeScript. Turn an incoming HTTP
 - **Zero runtime dependencies,** Web APIs only. Tested on Node.js 22+, Bun and Cloudflare Workers. Geo databases are your choice and never bundled.
 
 ```ts
-import { createReqmeta } from 'reqmeta';
-import { fromCloudflare } from 'reqmeta/cloudflare';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare';
 
 const meta = createReqmeta({ visitorId: { secret: env.VISITOR_SECRET, namespace: 'my-app' } });
 
@@ -27,7 +27,7 @@ if (result.ok) {
 
 The output never contains the raw IP, user agent, query string, cookies or network data. reqmeta does not store, count, deduplicate or track sessions; that stays with your application.
 
-Docs: https://yarychh.github.io/reqmeta/
+Docs: https://velakit.github.io/reqmeta/
 
 ## License
 

@@ -27,7 +27,7 @@ jobs:
           path: .
           node-version: 24
           package-manager: bun@1.4.5
-          build-cmd: bun run --filter reqmeta build && bun run --filter docs build
+          build-cmd: bun run --filter @velakit/reqmeta build && bun run --filter docs build
           out-dir: apps/docs/dist
 
   deploy:

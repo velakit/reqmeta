@@ -33,8 +33,11 @@ export default config(
       'import-x/resolver-next': [createTypeScriptImportResolver()],
     },
     rules: {
-      // 'reqmeta' (and its subpaths) is a self-import from verification/, resolved from dist after a build.
-      'import-x/no-unresolved': ['error', { ignore: ['^bun:', '^astro:', '^reqmeta(/[a-z]+)?$'] }],
+      // '@velakit/reqmeta' (and its subpaths) is a self-import from verification/, resolved from dist after a build.
+      'import-x/no-unresolved': [
+        'error',
+        { ignore: ['^bun:', '^astro:', '^@velakit/reqmeta(/[a-z]+)?$'] },
+      ],
       // Oxlint correctness (error) and suspicious (warn) unicorn rules.
       // consistent-function-scoping stays off. The unicorn recommended preset is not enabled.
       'unicorn/no-await-in-promise-methods': 'error',

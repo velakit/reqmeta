@@ -1,9 +1,9 @@
 // Imports the built package by name, the way a consumer would, and runs the engine end to end.
-import { createReqmeta, createVisitorId } from 'reqmeta';
-import { fromCloudflare } from 'reqmeta/cloudflare';
-import { fromNetlify } from 'reqmeta/netlify';
-import { fromNode } from 'reqmeta/node';
-import { fromVercel } from 'reqmeta/vercel';
+import { createReqmeta, createVisitorId } from '@velakit/reqmeta';
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare';
+import { fromNetlify } from '@velakit/reqmeta/netlify';
+import { fromNode } from '@velakit/reqmeta/node';
+import { fromVercel } from '@velakit/reqmeta/vercel';
 
 const fail = (message) => {
   throw new Error(`runtime smoke: ${message}`);

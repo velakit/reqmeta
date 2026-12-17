@@ -1,5 +1,5 @@
 {
-  "name": "reqmeta",
+  "name": "@velakit/reqmeta",
   "version": "0.1.0",
   "description": "Privacy-first request metadata for server-side TypeScript: classification, traffic channels and rotating visitor IDs",
   "license": "MIT",
@@ -7,12 +7,12 @@
   "sideEffects": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yarychh/reqmeta.git",
+    "url": "git+https://github.com/velakit/reqmeta.git",
     "directory": "packages/reqmeta"
   },
-  "homepage": "https://yarychh.github.io/reqmeta/",
+  "homepage": "https://velakit.github.io/reqmeta/",
   "bugs": {
-    "url": "https://github.com/yarychh/reqmeta/issues"
+    "url": "https://github.com/velakit/reqmeta/issues"
   },
   "publishConfig": {
     "access": "public"
