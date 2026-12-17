@@ -2,7 +2,9 @@
 
 Privacy-first request metadata for server-side TypeScript. Turn an incoming HTTP request plus context you trust into clean analytics data.
 
-> **Unreleased.** v0.1 is implemented and tested but not yet published to npm.
+```sh
+npm i @velakit/reqmeta
+```
 
 - **Request:** host, path and method; UTM campaign; referrer hostname; preferred language.
 - **Client:** basic browser, OS and device class.

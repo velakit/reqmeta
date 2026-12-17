@@ -17,8 +17,19 @@ export default defineConfig({
     starlight({
       plugins: [starlightLinksValidator()],
       title: 'reqmeta',
-      description: 'Privacy-first request metadata for server-side TypeScript.',
+      description:
+        'Read what an HTTP request says about who sent it. Privacy-first request metadata for TypeScript.',
       favicon: '/favicon.svg',
+      logo: { src: './src/assets/logo.svg', alt: '' },
+      customCss: ['./src/styles/theme.css'],
+      components: { Hero: './src/components/Hero.astro' },
+      expressiveCode: {
+        styleOverrides: {
+          codeFontFamily: "'IBM Plex Mono', ui-monospace, monospace",
+          uiFontFamily: "'Atkinson Hyperlegible Next Variable', system-ui, sans-serif",
+          borderRadius: '0.375rem',
+        },
+      },
       social: [
         {
           icon: 'github',

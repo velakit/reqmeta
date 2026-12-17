@@ -1,39 +1,11 @@
 ---
 title: reqmeta
-description: Privacy-first request metadata for server-side TypeScript.
+description: Read what an HTTP request says about who sent it. Bots and AI agents identified with evidence, traffic channels and rotating visitor IDs, with zero dependencies.
 template: splash
 hero:
-  tagline: Turn an incoming HTTP request into clean, privacy-filtered analytics data. Bots and AI agents classified with evidence, traffic channels, rotating visitor IDs. Zero dependencies, Web APIs only.
-  actions:
-    - text: Quickstart
-      link: /reqmeta/start/quickstart/
-      icon: right-arrow
-    - text: GitHub
-      link: https://github.com/velakit/reqmeta
-      variant: minimal
-      icon: external
+  tagline: Read what an HTTP request says about who sent it. Keep only what you need.
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import Landing from '../../components/Landing.astro';
 
-:::note[Unreleased]
-v0.1 is implemented and tested but not yet published to npm.
-:::
-
-<CardGrid>
-  <Card title="Honest classification" icon="magnifier">
-    Browser, bot or script; navigation, prefetch or preview; search crawlers, AI crawlers and AI
-    assistants told apart, each with the evidence behind it.
-  </Card>
-  <Card title="Privacy by default" icon="seti:lock">
-    No raw IP, user agent or query string in the output. Country-level geo, versions off, visitor
-    IDs opt-in and rotating.
-  </Card>
-  <Card title="Runs at the edge" icon="rocket">
-    Zero dependencies and Web APIs only. Tested on Node.js, Bun and Cloudflare Workers, with
-    adapters for Cloudflare, Vercel, Netlify and Node.
-  </Card>
-  <Card title="You own the data" icon="setting">
-    reqmeta extracts and classifies. Storage, counting, sessions and geo databases stay your choice.
-  </Card>
-</CardGrid>
+<Landing />

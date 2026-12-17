@@ -1,0 +1,105 @@
+/*
+ * Velakit theme for Starlight.
+ *
+ * Palette: the International Code of Signals (signal red, yellow, blue) on a
+ * night-sea navy and chart-paper whites. Flag colours are fixed in both themes;
+ * everything else maps onto Starlight's grey and accent scales.
+ */
+
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+:root {
+  --vk-signal-red: #c42b2b;
+  --vk-signal-yellow: #f0be2c;
+  --vk-signal-blue: #1d4fa3;
+  --vk-signal-white: #ffffff;
+  --vk-ink: #0e2236;
+
+  --vk-font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --sl-font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --sl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Dark theme (Starlight's default scope). */
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e4ecf1;
+  --sl-color-gray-2: #c3cfd9;
+  --sl-color-gray-3: #8a9daf;
+  --sl-color-gray-4: #4a6178;
+  --sl-color-gray-5: #1f364c;
+  --sl-color-gray-6: #11263a;
+  --sl-color-black: #0b1a28;
+
+  --sl-color-accent-low: #14305a;
+  --sl-color-accent: #6b98e3;
+  --sl-color-accent-high: #c0d4f7;
+
+  --vk-surface: #0f2234;
+  --vk-rule: #24405a;
+  --vk-muted: #8a9daf;
+  --vk-dropped: #ff8a80;
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: #0e2236;
+  --sl-color-gray-1: #17304a;
+  --sl-color-gray-2: #2a4157;
+  --sl-color-gray-3: #4a6074;
+  --sl-color-gray-4: #7d8f9e;
+  --sl-color-gray-5: #c2ced7;
+  --sl-color-gray-6: #e3eaef;
+  --sl-color-gray-7: #f2f6f8;
+  --sl-color-black: #ffffff;
+
+  --sl-color-accent-low: #dce6f7;
+  --sl-color-accent: #1d4fa3;
+  --sl-color-accent-high: #163e82;
+
+  --vk-surface: #f2f6f8;
+  --vk-rule: #d3dde4;
+  --vk-muted: #4a6074;
+  --vk-dropped: #b3261e;
+}
+
+/* Headings use Archivo; body text stays in Atkinson Hyperlegible for reading. */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top,
+.site-title {
+  font-family: var(--vk-font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
+.sl-markdown-content :is(h2, h3) {
+  font-weight: 650;
+}
+
+.site-title {
+  font-weight: 700;
+  font-size: var(--sl-text-h4);
+}
+
+.sl-markdown-content {
+  line-height: 1.65;
+}
+
+.sl-markdown-content code:not(pre code) {
+  font-size: 0.88em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vk-signal-yellow);
+  outline-offset: 2px;
+}
+
+/* Starlight's splash pages centre content; the landing page is left-aligned. */
+[data-has-hero] .content-panel {
+  --sl-content-width: 72rem;
+}
+
+/* Keep short code values such as `ai-training` on one line inside tables. */
+.sl-markdown-content td code {
+  white-space: nowrap;
+}
