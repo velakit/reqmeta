@@ -31,8 +31,8 @@ jobs:
         with:
           bun-version: 1.4.5
 
-      - name: Set up npm with trusted publishing support
-        run: npm install --global npm@11.15.0
+      - name: Set up npm with trusted and staged publishing support
+        run: npm install --global npm@11.19.1
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -85,7 +85,7 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to npm
+      - name: Stage for publishing (approve on npmjs.com with 2FA)
         if: steps.registry.outputs.publish == 'true'
-        run: npm publish
+        run: npm stage publish
         working-directory: packages/reqmeta
