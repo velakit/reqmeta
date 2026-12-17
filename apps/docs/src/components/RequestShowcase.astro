@@ -1,0 +1,444 @@
+---
+/**
+ * Request in, metadata out. Every result on this page is produced by running
+ * @velakit/reqmeta at build time on the requests shown, so it never drifts from
+ * the library. User agents are synthetic strings in publicly documented formats;
+ * IPs are from the RFC 5737 documentation ranges.
+ */
+import { createReqmeta, type RequestContext, type RequestMeta } from '@velakit/reqmeta';
+
+interface Preset {
+  id: string;
+  label: string;
+  url: string;
+  headers: Record<string, string>;
+  context: RequestContext;
+}
+
+const PRESETS: Preset[] = [
+  {
+    id: 'newsletter',
+    label: 'Newsletter click on an iPhone',
+    url: 'https://sho.rt/launch?utm_source=weekly&utm_medium=email&utm_campaign=december',
+    headers: {
+      'user-agent':
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
+      'accept-language': 'de-DE,de;q=0.9,en;q=0.8',
+      'sec-fetch-mode': 'navigate',
+      'sec-fetch-dest': 'document',
+    },
+    context: { ip: '203.0.113.7', geo: { country: 'DE', region: 'DE-BE', city: 'Berlin' } },
+  },
+  {
+    id: 'search',
+    label: 'Visitor from Google',
+    url: 'https://example.com/pricing',
+    headers: {
+      'user-agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      referer: 'https://www.google.com/',
+      'accept-language': 'en-GB,en;q=0.9',
+      'sec-ch-ua': '"Chromium";v="131", "Google Chrome";v="131", "Not_A Brand";v="24"',
+      'sec-ch-ua-mobile': '?0',
+      'sec-fetch-mode': 'navigate',
+    },
+    context: { ip: '198.51.100.23', geo: { country: 'GB' } },
+  },
+  {
+    id: 'slack',
+    label: 'Slack unfurling a link',
+    url: 'https://sho.rt/launch',
+    headers: {
+      'user-agent': 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)',
+    },
+    context: { ip: '192.0.2.44', geo: { country: 'US' }, network: { asn: 64500, datacenter: true } },
+  },
+  {
+    id: 'assistant',
+    label: 'ChatGPT reading a page for a user',
+    url: 'https://example.com/docs/setup',
+    headers: {
+      'user-agent':
+        'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
+    },
+    context: { ip: '192.0.2.81', geo: { country: 'US' }, network: { asn: 64501, datacenter: true } },
+  },
+  {
+    id: 'script',
+    label: 'A script using curl',
+    url: 'https://example.com/api/status',
+    headers: { 'user-agent': 'curl/8.11.1', accept: '*/*' },
+    context: { ip: '203.0.113.200', geo: { country: 'NL' } },
+  },
+];
+
+const TIMESTAMP = Date.UTC(2026, 11, 16, 12);
+
+const meta = createReqmeta({
+  visitorId: { secret: 'docs-example-secret-not-for-production-0001', namespace: 'docs' },
+});
+
+interface Row {
+  term: string;
+  value: string;
+}
+
+function describe(data: RequestMeta): Row[] {
+  const { classification: c, client } = data;
+  const rows: Row[] = [{ term: 'agent', value: c.agent }];
+
+  if (c.botCategory) rows.push({ term: 'bot category', value: c.botCategory });
+
+  rows.push({ term: 'purpose', value: c.purpose });
+
+  if (data.channel) rows.push({ term: 'channel', value: data.channel });
+
+  const device = [client.browser?.name, client.os?.name, client.device].filter(Boolean);
+
+  if (device.length > 0) rows.push({ term: 'client', value: device.join(', ') });
+
+  if (client.language) rows.push({ term: 'language', value: client.language });
+
+  if (data.geo?.country) rows.push({ term: 'country', value: data.geo.country });
+
+  if (data.referrer) rows.push({ term: 'referrer', value: data.referrer.hostname });
+
+  if (data.campaign?.campaign) rows.push({ term: 'campaign', value: data.campaign.campaign });
+
+  if (data.visitorId) rows.push({ term: 'visitor ID', value: `${data.visitorId.id.slice(0, 12)}…` });
+
+  rows.push({ term: 'signals', value: c.signals.join(', ') });
+
+  return rows;
+}
+
+const results = await Promise.all(
+  PRESETS.map(async (preset) => {
+    const request = new Request(preset.url, { headers: preset.headers });
+    const result = await meta.analyze(request, { ...preset.context, timestamp: TIMESTAMP });
+
+    if (!result.ok) throw new Error(`docs showcase: ${preset.id} failed to analyze`);
+
+    const json = JSON.stringify(result.data, null, 2);
+    const ua = preset.headers['user-agent'] ?? '';
+    const query = new URL(preset.url).search;
+
+    // Checked, not assumed: the build fails if any raw value leaks into the output.
+    for (const raw of [preset.context.ip ?? '', ua, query]) {
+      if (raw !== '' && json.includes(raw)) throw new Error(`docs showcase: ${preset.id} leaked a raw value`);
+    }
+
+    const url = new URL(preset.url);
+    const requestLines = [
+      { text: `GET ${url.pathname}${url.search}`, dropped: query !== '' },
+      { text: `host: ${url.host}`, dropped: false },
+      ...Object.entries(preset.headers).map(([name, value]) => ({
+        text: `${name}: ${value}`,
+        dropped: name === 'user-agent' || name === 'referer',
+      })),
+    ];
+    const contextLines = [
+      preset.context.ip && { text: `ip: ${preset.context.ip}`, dropped: true },
+      preset.context.geo &&
+        {
+          text: `geo: ${[preset.context.geo.country, preset.context.geo.region, preset.context.geo.city].filter(Boolean).join(' / ')}`,
+          dropped: Boolean(preset.context.geo.region),
+        },
+      preset.context.network && { text: `network: ASN ${preset.context.network.asn}, datacenter`, dropped: true },
+    ].filter((line): line is { text: string; dropped: boolean } => Boolean(line));
+
+    return { preset, rows: describe(result.data), json, requestLines, contextLines };
+  }),
+);
+---
+
+<section class="showcase not-content" aria-labelledby="showcase-title">
+  <h2 id="showcase-title" class="sr-only">Example requests and their metadata</h2>
+  <div class="tabs" role="tablist" aria-label="Example requests">
+    {
+      results.map(({ preset }, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${preset.id}`}
+          aria-controls={`panel-${preset.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          {preset.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    results.map(({ preset, rows, json, requestLines, contextLines }, index) => (
+      <div
+        class="panel"
+        role="tabpanel"
+        id={`panel-${preset.id}`}
+        aria-labelledby={`tab-${preset.id}`}
+        hidden={index !== 0}
+      >
+        <div class="side input">
+          <h3>Request</h3>
+          <div class="code">{requestLines.map((line) => (
+                <span class:list={['line', { dropped: line.dropped }]}>{line.text}</span>
+              ))}</div>
+          <h3>Trusted context from your platform</h3>
+          <div class="code">{contextLines.map((line) => (
+                <span class:list={['line', { dropped: line.dropped }]}>{line.text}</span>
+              ))}</div>
+          <p class="legend">
+            <span class="mark" aria-hidden="true" /> Read for detection. The raw value never appears in the output.
+          </p>
+        </div>
+        <div class="side output">
+          <h3>analyze() returns</h3>
+          <dl>
+            {rows.map((row) => (
+              <div>
+                <dt>{row.term}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <details>
+            <summary>Full result as JSON</summary>
+            <pre class="json">{json}</pre>
+          </details>
+        </div>
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('.showcase [role="tablist"]')) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    const select = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        const selected = other === tab;
+        other.setAttribute('aria-selected', String(selected));
+        other.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(other.getAttribute('aria-controls') ?? '');
+
+        if (panel) panel.hidden = !selected;
+      }
+    };
+
+    list.addEventListener('click', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+
+      if (tab) select(tab);
+    });
+
+    list.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+
+      if (current === -1) return;
+
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+
+      if (step === 0) return;
+
+      event.preventDefault();
+      const next = tabs[(current + step + tabs.length) % tabs.length];
+
+      if (next) {
+        next.focus();
+        select(next);
+      }
+    });
+  }
+</script>
+
+<style>
+  .showcase {
+    margin-top: 0;
+    border: 1px solid var(--vk-rule);
+    border-radius: 0.5rem;
+    background: var(--vk-surface);
+    overflow: hidden;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.5rem 0.5rem 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--vk-rule);
+    scrollbar-width: thin;
+  }
+
+  .tabs button {
+    flex: none;
+    margin: 0;
+    padding: 0.55rem 0.85rem 0.65rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+
+  .tabs button:hover {
+    color: var(--sl-color-white);
+  }
+
+  .tabs button[aria-selected='true'] {
+    color: var(--sl-color-white);
+    border-bottom-color: var(--vk-signal-yellow);
+    font-weight: 600;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 56rem) {
+    .panel {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .output {
+      border-inline-start: 1px solid var(--vk-rule);
+    }
+  }
+
+  .side {
+    margin: 0;
+    padding: 1.1rem 1.25rem 1.25rem;
+    min-width: 0;
+  }
+
+  .input {
+    border-bottom: 1px solid var(--vk-rule);
+  }
+
+  @media (min-width: 56rem) {
+    .input {
+      border-bottom: 0;
+    }
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--vk-font-display);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+
+  .code + h3 {
+    margin-top: 1.1rem;
+  }
+
+  .code {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  /* Long values wrap with a hanging indent so each header stays one visual unit. */
+  .line {
+    padding-inline-start: 1.75rem;
+    text-indent: -1rem;
+    border-inline-start: 3px solid transparent;
+    color: var(--sl-color-gray-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .line.dropped {
+    border-inline-start-color: var(--vk-signal-red);
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    font-size: var(--sl-text-xs);
+    color: var(--vk-muted);
+  }
+
+  .mark {
+    display: inline-block;
+    width: 3px;
+    height: 1rem;
+    background: var(--vk-signal-red);
+  }
+
+  dl {
+    display: grid;
+    margin: 0;
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--vk-rule);
+  }
+
+  dt {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    color: var(--vk-muted);
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 0.85rem;
+    color: var(--sl-color-white);
+    overflow-wrap: anywhere;
+  }
+
+  details {
+    margin-top: 1rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-text-accent);
+  }
+
+  .json {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    max-height: 22rem;
+    overflow: auto;
+    border: 0;
+    background: none;
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+</style>

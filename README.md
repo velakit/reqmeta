@@ -2,7 +2,7 @@
 
 Workspace for the [`reqmeta`](packages/reqmeta) library and its [documentation site](apps/docs).
 
-> **Unreleased.** v0.1 is implemented and tested; it is not yet published to npm.
+Published on npm as [`@velakit/reqmeta`](https://www.npmjs.com/package/@velakit/reqmeta). Docs: https://velakit.github.io/reqmeta/
 
 ## Layout
 

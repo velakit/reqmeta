@@ -3,7 +3,7 @@ title: Status and roadmap
 description: What exists today and what is planned for reqmeta.
 ---
 
-**v0.1 is implemented and tested but not yet released to npm.**
+**v0.1.0 is released** as [`@velakit/reqmeta`](https://www.npmjs.com/package/@velakit/reqmeta) on npm.
 
 ## In v0.1
 

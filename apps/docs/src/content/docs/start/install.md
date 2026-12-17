@@ -3,10 +3,6 @@ title: Install
 description: Add reqmeta to a server-side TypeScript or JavaScript project.
 ---
 
-:::caution[Unreleased]
-v0.1 is implemented and tested but not yet published to npm. Until it is, the install command below will not work.
-:::
-
 ```sh
 npm install @velakit/reqmeta
 # or: bun add @velakit/reqmeta / pnpm add @velakit/reqmeta / yarn add @velakit/reqmeta

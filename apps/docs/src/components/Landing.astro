@@ -1,0 +1,328 @@
+---
+/** Landing-page sections below the hero. */
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const link = (path: string) => `${base}/${path}/`;
+
+const answers = [
+  {
+    question: 'Who sent it?',
+    answer:
+      'A browser, a bot or a script. Known bots get a category: search, AI training, AI assistant, link preview, SEO or monitoring. Every verdict lists the signals behind it.',
+    href: link('concepts/classification'),
+  },
+  {
+    question: 'Why was it sent?',
+    answer:
+      'A real navigation, a prefetch, a link preview or a resource load, read from Fetch Metadata and purpose headers. Count page views without counting prefetches.',
+    href: link('concepts/classification'),
+  },
+  {
+    question: 'Where did the visit come from?',
+    answer:
+      'A channel (paid, email, social, search, AI or referral), the referrer hostname and the UTM campaign.',
+    href: link('concepts/channels'),
+  },
+  {
+    question: 'Have we seen this visitor before?',
+    answer:
+      'An optional visitor ID: an HMAC of IP and user agent under your secret. It rotates daily, cannot be reversed, and never links across days or tenants.',
+    href: link('concepts/visitor-id'),
+  },
+];
+
+const never = [
+  'IP addresses',
+  'User-agent strings',
+  'Query strings',
+  'Cookies',
+  'ASN and network data',
+  'Region and city, unless you opt in',
+];
+
+const runtimes = [
+  { platform: 'Cloudflare Workers', module: '@velakit/reqmeta/cloudflare', from: 'request.cf and cf-connecting-ip', href: link('guides/cloudflare') },
+  { platform: 'Vercel', module: '@velakit/reqmeta/vercel', from: 'x-vercel-ip-* and x-real-ip headers', href: link('guides/vercel') },
+  { platform: 'Netlify', module: '@velakit/reqmeta/netlify', from: 'context.ip and context.geo', href: link('guides/netlify') },
+  { platform: 'Node.js', module: '@velakit/reqmeta/node', from: 'The socket, or proxy headers you trust', href: link('guides/node') },
+  { platform: 'Bun, Deno, Hono', module: '@velakit/reqmeta', from: 'Your server passes the client IP', href: link('guides/other-runtimes') },
+];
+---
+
+<div class="landing not-content">
+  <section aria-labelledby="answers">
+    <h2 id="answers">Four questions, answered per request</h2>
+    <dl class="answers">
+      {
+        answers.map((item) => (
+          <div>
+            <dt>
+              <a href={item.href}>{item.question}</a>
+            </dt>
+            <dd>{item.answer}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="split" aria-labelledby="never">
+    <div>
+      <h2 id="never">What never leaves the request</h2>
+      <p>
+        reqmeta reads sensitive inputs to make its decisions, then drops them. The output is
+        safe to store as it is. Geo defaults to country level and browser versions are off.
+      </p>
+      <p><a href={link('concepts/privacy')}>Privacy defaults and limits</a></p>
+    </div>
+    <ul class="never">
+      {never.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="runtimes">
+    <h2 id="runtimes">Runs where your requests arrive</h2>
+    <p class="intro">
+      Web APIs only: no Node built-ins, no network calls, no storage. Platform adapters read the
+      client IP and geo that your host has already verified.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Platform</th>
+          <th scope="col">Import</th>
+          <th scope="col">Trusted context from</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          runtimes.map((row) => (
+            <tr>
+              <th scope="row">
+                <a href={row.href}>{row.platform}</a>
+              </th>
+              <td>
+                <code>{row.module}</code>
+              </td>
+              <td>{row.from}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="split" aria-labelledby="yours">
+    <div>
+      <h2 id="yours">Storage and counting stay yours</h2>
+      <p>
+        reqmeta turns one request into one record. Where you store it, how you count it and
+        which geo database you use are your decisions, with recipes in the guides.
+      </p>
+    </div>
+    <ul class="next">
+      <li><a href={link('start/quickstart')}>Quickstart</a></li>
+      <li><a href={link('guides/counting')}>Counting clicks and visitors</a></li>
+      <li><a href={link('guides/geo-sources')}>Choosing a geo source</a></li>
+      <li><a href={link('reference/api')}>API reference</a></li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .landing {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 7vw, 5rem);
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  section {
+    margin: 0;
+  }
+
+  h2 {
+    margin: 0 0 1.25rem;
+    font-family: var(--vk-font-display);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    font-stretch: 112%;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--sl-color-white);
+  }
+
+  p {
+    max-width: 62ch;
+    margin: 0 0 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    border-top: 2px solid var(--sl-color-white);
+  }
+
+  @media (min-width: 50rem) {
+    .answers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+  }
+
+  .answers > div {
+    margin: 0;
+    padding: 1.1rem 0 1.3rem;
+    border-bottom: 1px solid var(--vk-rule);
+  }
+
+  dt {
+    margin: 0 0 0.4rem;
+    font-family: var(--vk-font-display);
+    font-size: var(--sl-text-xl);
+    font-weight: 650;
+  }
+
+  dt a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  dt a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  dd {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--sl-color-gray-2);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 3rem;
+  }
+
+  @media (min-width: 50rem) {
+    .split {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .split > div {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin: 0;
+  }
+
+  .never li {
+    padding: 0.55rem 0 0.55rem 0.9rem;
+    border-inline-start: 3px solid var(--vk-signal-red);
+    border-bottom: 1px solid var(--vk-rule);
+    color: var(--sl-color-white);
+  }
+
+  .never li + li {
+    margin-top: 0;
+  }
+
+  .intro {
+    margin-bottom: 1.5rem;
+  }
+
+  table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: var(--sl-text-sm);
+  }
+
+  th,
+  td {
+    padding: 0.7rem 1rem 0.7rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--vk-rule);
+    text-align: start;
+    vertical-align: top;
+    background: none;
+  }
+
+  thead th {
+    border-bottom: 2px solid var(--sl-color-white);
+    color: var(--vk-muted);
+    font-weight: 400;
+  }
+
+  tbody th {
+    font-weight: 600;
+  }
+
+  tbody th a {
+    color: var(--sl-color-white);
+  }
+
+  td code {
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    table,
+    thead,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--vk-rule);
+    }
+
+    th,
+    td {
+      padding: 0.15rem 0;
+      border: 0;
+    }
+  }
+
+  .next li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--vk-rule);
+    font-weight: 600;
+  }
+
+  .next li + li {
+    margin-top: 0;
+  }
+
+  .next a {
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+
+  .next a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
