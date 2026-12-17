@@ -34,6 +34,6 @@ If documents conflict, report it and propose a narrow amendment. Do not silently
 
 1. Write contract tests before behaviour, one milestone at a time.
 2. Keep docs, examples and Starlight pages in sync with the tested API; mark anything unimplemented as planned.
-3. Before each commit run: `bun run fmt:check`, `bun run lint`, `bun run --filter reqmeta typecheck`, `bun run test`, the library build, the runtime smoke tests, the DOM type check and the docs build. Report the actual commands and results; never claim a check that was not run.
-4. Git identity for this repository is local: `yarychh <yarovenkomikhail@gmail.com>`, remote `git@github.com-yarychh:yarychh/reqmeta.git`. Verify `git config user.email` before every commit; the global identity is a different (work) account.
+3. Before each commit run: `bun run fmt:check`, `bun run lint`, `bun run --filter @velakit/reqmeta typecheck`, `bun run test`, the library build, the runtime smoke tests, the DOM type check and the docs build. Report the actual commands and results; never claim a check that was not run.
+4. Git identity for this repository is local: `yarychh <yarovenkomikhail@gmail.com>`, remote `git@github.com-yarychh:velakit/reqmeta.git`. Verify `git config user.email` before every commit; the global identity is a different (work) account.
 5. Keep commits reviewable and scoped to one milestone or concern. Record deviations and open questions in the commit or PR notes.

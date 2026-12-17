@@ -8,7 +8,7 @@ const base = '/reqmeta';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://yarychh.github.io',
+  site: 'https://velakit.github.io',
   base,
   markdown: {
     remarkPlugins: [[remarkBaseLinks, { base }]],
@@ -23,11 +23,11 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/yarychh/reqmeta',
+          href: 'https://github.com/velakit/reqmeta',
         },
       ],
       editLink: {
-        baseUrl: 'https://github.com/yarychh/reqmeta/edit/main/apps/docs/',
+        baseUrl: 'https://github.com/velakit/reqmeta/edit/main/apps/docs/',
       },
       lastUpdated: true,
       sidebar: [

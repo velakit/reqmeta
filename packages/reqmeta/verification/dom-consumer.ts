@@ -6,11 +6,11 @@ import {
   type Result,
   createReqmeta,
   createVisitorId,
-} from 'reqmeta';
-import { fromCloudflare } from 'reqmeta/cloudflare';
-import { fromNetlify } from 'reqmeta/netlify';
-import { type NodeRequestLike, fromNode } from 'reqmeta/node';
-import { fromVercel } from 'reqmeta/vercel';
+} from '@velakit/reqmeta';
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare';
+import { fromNetlify } from '@velakit/reqmeta/netlify';
+import { type NodeRequestLike, fromNode } from '@velakit/reqmeta/node';
+import { fromVercel } from '@velakit/reqmeta/vercel';
 
 const geo: GeoHook = (input, signal) =>
   signal.aborted ? undefined : { country: input.ip ? 'DE' : 'FR' };

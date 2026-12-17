@@ -78,9 +78,9 @@ jobs:
         id: registry
         run: |
           version="$(node -p "require('./packages/reqmeta/package.json').version")"
-          if npm view "reqmeta@$version" version >/dev/null 2>&1; then
+          if npm view "@velakit/reqmeta@$version" version >/dev/null 2>&1; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "reqmeta@$version is already published; skipping."
+            echo "@velakit/reqmeta@$version is already published; skipping."
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi

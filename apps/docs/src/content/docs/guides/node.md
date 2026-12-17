@@ -7,8 +7,8 @@ description: fromNode converts an IncomingMessage and resolves the client IP exp
 
 ```ts
 import express from 'express';
-import { createReqmeta } from 'reqmeta';
-import { fromNode } from 'reqmeta/node';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromNode } from '@velakit/reqmeta/node';
 
 const meta = createReqmeta();
 const app = express();

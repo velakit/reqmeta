@@ -1,6 +1,6 @@
 # Tooling
 
-Mirrors [QueryKeep](https://github.com/yarychh/querykeep), without its RxJS dependency.
+Mirrors [QueryKeep](https://github.com/velakit/querykeep), without its RxJS dependency.
 
 ## Scaffold
 
@@ -31,12 +31,12 @@ Removed afterwards (added by newer Better-T-Stack, not used): `zod`, `varlock`, 
 
 ## Docs
 
-`apps/docs` is Astro Starlight with `site: https://yarychh.github.io`, `base: /reqmeta`, a remark plugin that prefixes root-relative links with the base, and `starlight-links-validator`. Planned navigation: Start (install, quickstart), Concepts (trusted context, lifecycle, classification and bot categories, channels, visitor ID, privacy and limits), Guides (choosing a geo source, Cloudflare, Vercel, Netlify, Node, Bun/Deno/Hono recipes, counting recipe, link-shortener demo), Reference (API, config, issues), Project (roadmap). Pages that describe unimplemented features are labelled as planned.
+`apps/docs` is Astro Starlight with `site: https://velakit.github.io`, `base: /reqmeta`, a remark plugin that prefixes root-relative links with the base, and `starlight-links-validator`. Planned navigation: Start (install, quickstart), Concepts (trusted context, lifecycle, classification and bot categories, channels, visitor ID, privacy and limits), Guides (choosing a geo source, Cloudflare, Vercel, Netlify, Node, Bun/Deno/Hono recipes, counting recipe, link-shortener demo), Reference (API, config, issues), Project (roadmap). Pages that describe unimplemented features are labelled as planned.
 
 ## GitHub Actions
 
 - `ci.yml` — PRs and `main`: frozen install, build, format, lint, typecheck, tests, docs build, Node, Bun and Workers smoke, DOM type check, `npm pack --dry-run`. Read-only token.
 - `pages.yml` — `main` and manual: builds `apps/docs/dist` with `withastro/action` and deploys to the `github-pages` environment. Requires Pages source set to GitHub Actions.
-- `publish.yml` — on a published GitHub release: tag must equal `v<version>`, full verification, skip if the version already exists, `npm publish` via npm trusted publishing (OIDC). Configure the trusted publisher for `yarychh/reqmeta` on npmjs.com before the first release.
+- `publish.yml` — on a published GitHub release: tag must equal `v<version>`, full verification, skip if the version already exists, `npm publish` via npm trusted publishing (OIDC). npm accepts a trusted publisher only on an existing package, so the first version is published by hand; then configure the trusted publisher (`velakit/reqmeta`, `publish.yml`) on `@velakit/reqmeta` at npmjs.com and disallow token publishing.
 
 Nothing is pushed, deployed or published without the maintainer's approval.

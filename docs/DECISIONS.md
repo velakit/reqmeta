@@ -34,7 +34,7 @@ Amendments to the contract are recorded here with a version. "Agreed" means conf
 | 007 | Configurable rotation, daily UTC default                                                             | Agreed                    |
 | 008 | Evidence-based classification with independent `agent` and `purpose`                                 | Agreed                    |
 | 009 | Extraction and enrichment only; no storage, counting or sessions                                     | Agreed                    |
-| 010 | Package name `reqmeta` (unscoped), MIT, public, `yarychh/reqmeta`                                    | Agreed                    |
+| 010 | Package name `reqmeta` (unscoped), MIT, public, `yarychh/reqmeta`                                    | Superseded by 040         |
 | 011 | Bun workspace, Starlight on GitHub Pages, QueryKeep conventions                                      | Agreed                    |
 | 012 | Slim v0.1: one hook per capability, one shared deadline, static secret only, on/off privacy switches | Superseded by 024 (hooks) |
 | 013 | API: `createAnalytics().local()` / `.analyze()`; standalone `extract` and `enrich(Result)` dropped   | Superseded by 031 (names) |
@@ -57,6 +57,12 @@ Amendments to the contract are recorded here with a version. "Agreed" means conf
 | 038 | A supplied but invalid tenant yields no visitor ID instead of the tenant-less ID                                      | Proposed |
 | 039 | Invalid per-call `analyze()` options reject the promise (programmer error), unlike data problems, which become issues | Proposed |
 | 036 | Non-HTTP(S) referrers are absent without an issue; only unparseable values give `INVALID_HEADER`                      | Proposed |
+
+## Publishing (2026-12-17)
+
+| ID  | Decision                                                                                                                                                                                                                                            | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 040 | Published as `@velakit/reqmeta` under the `velakit` npm and GitHub organizations; npm rejected unscoped `reqmeta` as too similar to `remeda`. The library, its API names and the visitor-ID payload tag (`reqmeta:visitor`) keep the name `reqmeta` | Agreed |
 
 ## Deferred (not rejected)
 

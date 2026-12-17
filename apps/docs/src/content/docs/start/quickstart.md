@@ -4,8 +4,8 @@ description: Turn one request into privacy-filtered metadata.
 ---
 
 ```ts
-import { createReqmeta } from 'reqmeta';
-import { fromCloudflare } from 'reqmeta/cloudflare';
+import { createReqmeta } from '@velakit/reqmeta';
+import { fromCloudflare } from '@velakit/reqmeta/cloudflare';
 
 // Create once, at module scope. Invalid configuration throws here.
 const meta = createReqmeta({

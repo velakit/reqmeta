@@ -6,7 +6,7 @@ description: A recipe for deciding what to count. reqmeta reports; you decide.
 reqmeta never drops or counts requests. This recipe shows one way to turn its evidence into a "count this click?" decision, for example in a link shortener.
 
 ```ts
-import type { RequestMeta } from 'reqmeta';
+import type { RequestMeta } from '@velakit/reqmeta';
 
 interface Click {
   meta: RequestMeta;
